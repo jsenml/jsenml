@@ -57,48 +57,44 @@ class SenmlGsonAutoConfigurationTest {
 
   @Test
   void givenGsonOnClasspath_whenContextStarts_thenGsonUsesSenmlJson() {
-    contextRunner.run(
-        context -> {
-          Gson gson = context.getBean(Gson.class);
+    contextRunner.run(context -> {
+      Gson gson = context.getBean(Gson.class);
 
-          assertThat(gson.toJson(PACK, SenmlPack.class)).isEqualTo(JSON);
-          assertThat(gson.fromJson(JSON, SenmlPack.class)).isEqualTo(PACK);
-        });
+      assertThat(gson.toJson(PACK, SenmlPack.class)).isEqualTo(JSON);
+      assertThat(gson.fromJson(JSON, SenmlPack.class)).isEqualTo(PACK);
+    });
   }
 
   @Test
   void givenUserDefinedCustomizer_whenContextStarts_thenBacksOff() {
     contextRunner
         .withUserConfiguration(CustomCustomizerConfiguration.class)
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(SenmlGsonBuilderCustomizer.class);
-              assertThat(context.getBean(SenmlGsonBuilderCustomizer.class))
-                  .isSameAs(context.getBean("senmlGsonBuilderCustomizerExt"));
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlGsonBuilderCustomizer.class);
+          assertThat(context.getBean(SenmlGsonBuilderCustomizer.class))
+              .isSameAs(context.getBean("senmlGsonBuilderCustomizerExt"));
+        });
   }
 
   @Test
   void givenJsenmlGsonNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
     contextRunner
         .withClassLoader(new FilteredClassLoader(SenmlTypeAdapterFactory.class))
-        .run(
-            context -> {
-              assertThat(context).hasNotFailed();
-              assertThat(context).doesNotHaveBean(SenmlGsonBuilderCustomizer.class);
-              assertThat(context).hasSingleBean(Gson.class);
-            });
+        .run(context -> {
+          assertThat(context).hasNotFailed();
+          assertThat(context).doesNotHaveBean(SenmlGsonBuilderCustomizer.class);
+          assertThat(context).hasSingleBean(Gson.class);
+        });
   }
 
   @Test
   void givenGsonNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
     contextRunner
         .withClassLoader(new FilteredClassLoader(Gson.class))
-        .run(
-            context -> {
-              assertThat(context).hasNotFailed();
-              assertThat(context).doesNotHaveBean(SenmlGsonBuilderCustomizer.class);
-            });
+        .run(context -> {
+          assertThat(context).hasNotFailed();
+          assertThat(context).doesNotHaveBean(SenmlGsonBuilderCustomizer.class);
+        });
   }
 
   @Test

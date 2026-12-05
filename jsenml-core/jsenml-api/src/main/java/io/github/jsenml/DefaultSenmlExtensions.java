@@ -125,12 +125,11 @@ final class DefaultSenmlExtensions implements SenmlExtensions, Serializable {
   static SenmlExtensions filter(SenmlExtensions extensions, Predicate<String> filter) {
     Map<String, Object> matching = new LinkedHashMap<>();
     ((DefaultSenmlExtensions) extensions)
-        .values.forEach(
-            (name, value) -> {
-              if (filter.test(name)) {
-                matching.put(name, value);
-              }
-            });
+        .values.forEach((name, value) -> {
+          if (filter.test(name)) {
+            matching.put(name, value);
+          }
+        });
     return matching.isEmpty()
         ? EMPTY
         : new DefaultSenmlExtensions(Collections.unmodifiableMap(matching));

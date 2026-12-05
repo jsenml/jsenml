@@ -65,57 +65,52 @@ class SenmlJacksonAutoConfigurationTest {
 
     @Test
     void givenJacksonOnClasspath_whenContextStarts_thenJsonMapperUsesSenmlJson() {
-      contextRunner.run(
-          context -> {
-            JsonMapper mapper = context.getBean(JsonMapper.class);
+      contextRunner.run(context -> {
+        JsonMapper mapper = context.getBean(JsonMapper.class);
 
-            assertThat(mapper.writeValueAsString(PACK)).isEqualTo(JSON);
-            assertThat(mapper.readValue(JSON, SenmlPack.class)).isEqualTo(PACK);
-          });
+        assertThat(mapper.writeValueAsString(PACK)).isEqualTo(JSON);
+        assertThat(mapper.readValue(JSON, SenmlPack.class)).isEqualTo(PACK);
+      });
     }
 
     @Test
     void givenUserDefinedCustomizer_whenContextStarts_thenBacksOff() {
       contextRunner
           .withUserConfiguration(CustomCustomizerConfiguration.class)
-          .run(
-              context -> {
-                assertThat(context).hasSingleBean(SenmlJsonMapperBuilderCustomizer.class);
-                assertThat(context.getBean(SenmlJsonMapperBuilderCustomizer.class))
-                    .isSameAs(context.getBean("senmlJsonMapperBuilderCustomizerExt"));
-              });
+          .run(context -> {
+            assertThat(context).hasSingleBean(SenmlJsonMapperBuilderCustomizer.class);
+            assertThat(context.getBean(SenmlJsonMapperBuilderCustomizer.class))
+                .isSameAs(context.getBean("senmlJsonMapperBuilderCustomizerExt"));
+          });
     }
 
     @Test
     void givenJsenmlJacksonNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withClassLoader(new FilteredClassLoader(SenmlJsonJacksonModule.class))
-          .run(
-              context -> {
-                assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class);
-                assertThat(context).hasSingleBean(JsonMapper.class);
-              });
+          .run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class);
+            assertThat(context).hasSingleBean(JsonMapper.class);
+          });
     }
 
     @Test
     void givenJacksonNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withClassLoader(new FilteredClassLoader(JsonMapper.class))
-          .run(
-              context -> {
-                assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class);
-              });
+          .run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class);
+          });
     }
 
     @Test
     void givenJsenmlDisabled_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withPropertyValues(SenmlProperties.ENABLED_PROPERTY + "=false")
-          .run(
-              context ->
-                  assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class));
+          .run(context ->
+              assertThat(context).doesNotHaveBean(SenmlJsonMapperBuilderCustomizer.class));
     }
 
     @Configuration
@@ -143,59 +138,54 @@ class SenmlJacksonAutoConfigurationTest {
 
     @Test
     void givenJacksonCborOnClasspath_whenContextStarts_thenCborMapperUsesSenmlCbor() {
-      contextRunner.run(
-          context -> {
-            CBORMapper mapper = context.getBean(CBORMapper.class);
+      contextRunner.run(context -> {
+        CBORMapper mapper = context.getBean(CBORMapper.class);
 
-            byte[] cbor = mapper.writeValueAsBytes(PACK);
+        byte[] cbor = mapper.writeValueAsBytes(PACK);
 
-            assertThat(HexFormat.of().formatHex(cbor)).isEqualTo(CBOR);
-            assertThat(mapper.readValue(cbor, SenmlPack.class)).isEqualTo(PACK);
-          });
+        assertThat(HexFormat.of().formatHex(cbor)).isEqualTo(CBOR);
+        assertThat(mapper.readValue(cbor, SenmlPack.class)).isEqualTo(PACK);
+      });
     }
 
     @Test
     void givenUserDefinedCustomizer_whenContextStarts_thenBacksOff() {
       contextRunner
           .withUserConfiguration(CustomCustomizerConfiguration.class)
-          .run(
-              context -> {
-                assertThat(context).hasSingleBean(SenmlCborMapperBuilderCustomizer.class);
-                assertThat(context.getBean(SenmlCborMapperBuilderCustomizer.class))
-                    .isSameAs(context.getBean("senmlCborMapperBuilderCustomizerExt"));
-              });
+          .run(context -> {
+            assertThat(context).hasSingleBean(SenmlCborMapperBuilderCustomizer.class);
+            assertThat(context.getBean(SenmlCborMapperBuilderCustomizer.class))
+                .isSameAs(context.getBean("senmlCborMapperBuilderCustomizerExt"));
+          });
     }
 
     @Test
     void givenJsenmlCborJacksonNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withClassLoader(new FilteredClassLoader(SenmlCborJacksonModule.class))
-          .run(
-              context -> {
-                assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class);
-                assertThat(context).hasSingleBean(CBORMapper.class);
-              });
+          .run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class);
+            assertThat(context).hasSingleBean(CBORMapper.class);
+          });
     }
 
     @Test
     void givenJacksonCborNotOnClasspath_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withClassLoader(new FilteredClassLoader(CBORMapper.class))
-          .run(
-              context -> {
-                assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class);
-              });
+          .run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class);
+          });
     }
 
     @Test
     void givenJsenmlDisabled_whenContextStarts_thenDoesNotRegisterCustomizer() {
       contextRunner
           .withPropertyValues(SenmlProperties.ENABLED_PROPERTY + "=false")
-          .run(
-              context ->
-                  assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class));
+          .run(context ->
+              assertThat(context).doesNotHaveBean(SenmlCborMapperBuilderCustomizer.class));
     }
 
     @Configuration

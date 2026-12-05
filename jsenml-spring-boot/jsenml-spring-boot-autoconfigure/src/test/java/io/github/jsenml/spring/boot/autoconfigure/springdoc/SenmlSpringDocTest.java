@@ -45,35 +45,28 @@ class SenmlSpringDocTest {
     new WebApplicationContextRunner()
         .withUserConfiguration(SpringdocApplication.class)
         .withPropertyValues("springdoc.api-docs.version=" + version)
-        .run(
-            context -> {
-              MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-              String json =
-                  mockMvc
-                      .perform(get("/v3/api-docs"))
-                      .andReturn()
-                      .getResponse()
-                      .getContentAsString();
-              JsonNode docs = JsonMapper.shared().readTree(json);
+        .run(context -> {
+          MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+          String json =
+              mockMvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
+          JsonNode docs = JsonMapper.shared().readTree(json);
 
-              assertThat(
-                      docs.at(
-                              "/paths/~1packs/post/requestBody/content/application~1json/schema/$ref")
-                          .asString())
-                  .isEqualTo("#/components/schemas/SenmlPack");
-              assertThat(
-                      docs.at("/paths/~1records/get/responses/200/content/*~1*/schema/items/$ref")
-                          .asString())
-                  .isEqualTo("#/components/schemas/SenmlRecord");
-              assertThat(docs.at("/components/schemas/SenmlPack/type").toString())
-                  .contains("array");
-              assertThat(docs.at("/components/schemas/SenmlRecord/properties/bn/type").toString())
-                  .contains("string");
-              assertThat(docs.at("/components/schemas/SenmlRecord/properties/v/type").toString())
-                  .contains("number");
-              assertThat(docs.at("/components/schemas/SenmlRecord/properties").has("baseName"))
-                  .isFalse();
-            });
+          assertThat(
+                  docs.at("/paths/~1packs/post/requestBody/content/application~1json/schema/$ref")
+                      .asString())
+              .isEqualTo("#/components/schemas/SenmlPack");
+          assertThat(
+                  docs.at("/paths/~1records/get/responses/200/content/*~1*/schema/items/$ref")
+                      .asString())
+              .isEqualTo("#/components/schemas/SenmlRecord");
+          assertThat(docs.at("/components/schemas/SenmlPack/type").toString()).contains("array");
+          assertThat(docs.at("/components/schemas/SenmlRecord/properties/bn/type").toString())
+              .contains("string");
+          assertThat(docs.at("/components/schemas/SenmlRecord/properties/v/type").toString())
+              .contains("number");
+          assertThat(docs.at("/components/schemas/SenmlRecord/properties").has("baseName"))
+              .isFalse();
+        });
   }
 
   @Configuration

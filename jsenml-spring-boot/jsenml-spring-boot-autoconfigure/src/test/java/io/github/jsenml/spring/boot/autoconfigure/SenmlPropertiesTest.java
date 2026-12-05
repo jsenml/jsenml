@@ -37,13 +37,12 @@ class SenmlPropertiesTest {
 
   @Test
   void givenNoProperties_whenContextStarts_thenRegistersEnabledProperties() {
-    contextRunner.run(
-        context -> {
-          assertThat(context).hasSingleBean(SenmlProperties.class);
-          assertThat(context.getBean(SenmlProperties.class).isEnabled()).isTrue();
-          assertThat(context.getBean(SenmlProperties.class).getConverter().getCbor().isEnabled())
-              .isTrue();
-        });
+    contextRunner.run(context -> {
+      assertThat(context).hasSingleBean(SenmlProperties.class);
+      assertThat(context.getBean(SenmlProperties.class).isEnabled()).isTrue();
+      assertThat(context.getBean(SenmlProperties.class).getConverter().getCbor().isEnabled())
+          .isTrue();
+    });
   }
 
   @Test
@@ -57,11 +56,9 @@ class SenmlPropertiesTest {
   void givenCborConverterDisabled_whenContextStarts_thenBindsIt() {
     contextRunner
         .withPropertyValues(SenmlProperties.CONVERTER_CBOR_ENABLED_PROPERTY + "=false")
-        .run(
-            context ->
-                assertThat(
-                        context.getBean(SenmlProperties.class).getConverter().getCbor().isEnabled())
-                    .isFalse());
+        .run(context ->
+            assertThat(context.getBean(SenmlProperties.class).getConverter().getCbor().isEnabled())
+                .isFalse());
   }
 
   @Test
