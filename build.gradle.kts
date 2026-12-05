@@ -72,7 +72,7 @@ spotless {
     }
     kotlin {
         target("**/src/**/*.kt")
-        targetExclude("build-logic/**")
+        targetExclude("build-logic/**", "examples/**")
 
         ktfmt().metaStyle()
         licenseHeaderFile(licenseHeader)

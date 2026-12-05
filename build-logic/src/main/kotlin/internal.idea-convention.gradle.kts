@@ -90,7 +90,7 @@ idea {
                     workingDirectory = rootProject.rootDir.absolutePath
                 }
                 create<Application>("Run [example-rabbitmq]") {
-                    mainClass = "com.example.rabbitmq.RabbitMqApplicationKt"
+                    mainClass = "com.example.rabbitmq.RabbitApplicationKt"
                     moduleName = "jsenml.examples.example-rabbitmq.main"
                     workingDirectory = rootProject.rootDir.absolutePath
                 }
