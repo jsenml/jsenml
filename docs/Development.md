@@ -52,7 +52,7 @@ module.
 GitHub Actions:
 
 - `ci.yml` - runs Gradle on Java 17, 21 and 25 (the build itself always uses the JDK 25 toolchain) on pushes and pull
-  requests to `main` and `release-*` branches, and weekly. Changes in `docs/` alone do not trigger it. Pull requests
+  requests to `main` and `release/**` branches, and weekly. Changes in `docs/` alone do not trigger it. Pull requests
   of Dependabot are approved and set to auto-merge (squash) once the build passes.
 - `wiki.yml` - publishes `docs/` to the wiki on pushes to `main` that change `docs/`, see below.
 
@@ -61,8 +61,19 @@ wrapper.
 
 ## Publishing
 
-Library modules are signed and published to Maven Central with the nmcp plugin, aggregated in the root project.
-Examples are not published.
+Library modules are published to GitHub Packages (`https://maven.pkg.github.com/jsenml/jsenml`) by the `publish` task
+of the `internal.publishing-convention` plugin, which reads `GITHUB_ACTOR` and `GITHUB_TOKEN` (a token with
+`write:packages`) from the environment. Artifacts are signed when the `sign` property is set, with `SIGNING_KEY` and
+`SIGNING_PASSWORD`. Examples are not published.
+
+Releases are made by the manually triggered `release.yml` workflow, which builds with the computed version (`ci.yml`),
+publishes the modules, and creates the `v0.Y.Z` tag and the GitHub release. The major version is always 0: the workflow
+can bump `patch` or `minor` only.
+
+- On `main` it bumps the highest tag. The first release is `0.0.1` or `0.1.0`.
+- Older version lines are patched on `release/0.Y.x` branches, created from the tag of the line. There only `patch` is
+  allowed, and only for a line that is released and is not the newest one.
+- It refuses to run on other branches, on a commit that is already released, and when a tag already exists.
 
 ## Architecture decisions
 

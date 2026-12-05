@@ -3,24 +3,10 @@ import com.diffplug.spotless.LineEnding
 plugins {
     id("internal.idea-convention")
     alias(libs.plugins.kover)
-    alias(libs.plugins.nmcp) apply false
-    alias(libs.plugins.nmcp.aggregation)
     alias(libs.plugins.spotless)
 }
 
 dependencies {
-    nmcpAggregation(project(":jsenml-core:jsenml-api"))
-    nmcpAggregation(project(":jsenml-core:jsenml-cbor"))
-    nmcpAggregation(project(":jsenml-core:jsenml-json"))
-    nmcpAggregation(project(":jsenml-core:jsenml-kotlin"))
-    nmcpAggregation(project(":jsenml-gson:jsenml-json-gson"))
-    nmcpAggregation(project(":jsenml-jackson:jsenml-cbor-jackson"))
-    nmcpAggregation(project(":jsenml-jackson:jsenml-json-jackson"))
-    nmcpAggregation(project(":jsenml-jackson2:jsenml-cbor-jackson2"))
-    nmcpAggregation(project(":jsenml-jackson2:jsenml-json-jackson2"))
-    nmcpAggregation(project(":jsenml-spring-boot:jsenml-spring-boot-autoconfigure"))
-    nmcpAggregation(project(":jsenml-spring-boot:jsenml-spring-boot-starter"))
-
     kover(project(":jsenml-core:jsenml-api"))
     kover(project(":jsenml-core:jsenml-cbor"))
     kover(project(":jsenml-core:jsenml-json"))
@@ -31,15 +17,6 @@ dependencies {
     kover(project(":jsenml-jackson2:jsenml-cbor-jackson2"))
     kover(project(":jsenml-jackson2:jsenml-json-jackson2"))
     kover(project(":jsenml-spring-boot:jsenml-spring-boot-autoconfigure"))
-}
-
-nmcpAggregation {
-    centralPortal {
-        username = System.getenv("PUBLISHING_USERNAME")
-        password = System.getenv("PUBLISHING_PASSWORD")
-
-        publishingType = "USER_MANAGED"
-    }
 }
 
 spotless {

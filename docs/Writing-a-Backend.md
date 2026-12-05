@@ -77,7 +77,7 @@ behavior every backend shares into the contract tests instead of duplicating it.
 A new published module also needs:
 
 - an `include` in `settings.gradle.kts`;
-- `nmcpAggregation` and `kover` entries in the root `build.gradle.kts`;
+- a `kover` entry in the root `build.gradle.kts`;
 - a JUnit run configuration in `build-logic/src/main/kotlin/internal.idea-convention.gradle.kts`;
 - a mention in [Modules](./Modules.md).
 

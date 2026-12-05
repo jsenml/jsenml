@@ -1,7 +1,6 @@
 plugins {
     id("internal.java-library-convention")
     id("internal.publishing-convention")
-    alias(libs.plugins.nmcp)
 }
 
 dependencies {

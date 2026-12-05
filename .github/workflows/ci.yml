@@ -2,10 +2,17 @@ name: CI
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Used by call from release.yml; release version to build with."
+        type: string
+        required: false
+        default: ""
   push:
     branches:
       - "main"
-      - "release-*"
+      - "release/**"
     paths:
       - ".github/workflows/ci.yml"
       - "build-logic/**"
@@ -18,7 +25,7 @@ on:
   pull_request:
     branches:
       - "main"
-      - "release-*"
+      - "release/**"
   schedule:
     - cron: "0 3 * * 0"  # Weekly on Sundays at 3 AM UTC
 
@@ -71,7 +78,8 @@ jobs:
             -Dorg.gradle.daemon=false
             -Dorg.gradle.parallel=false
             -Dorg.gradle.workers.max=1
-        run: ./gradlew build
+          VERSION: ${{ inputs.version }}
+        run: ./gradlew build ${VERSION:+"-Pversion=$VERSION"}
 
   automerge:
     name: Dependabot PR Auto-Merge

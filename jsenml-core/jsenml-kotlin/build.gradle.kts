@@ -2,7 +2,6 @@ plugins {
     id("internal.kover-convention")
     id("internal.kotlin-library-convention")
     id("internal.publishing-convention")
-    alias(libs.plugins.nmcp)
 }
 
 dependencies {

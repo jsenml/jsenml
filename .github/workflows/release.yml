@@ -1,0 +1,223 @@
+# Manually triggered release, following the cactus model: main always holds the newest version line, older lines are
+# patched on release/0.Y.x branches (e.g. release/0.1.x for 0.1.0, 0.1.1, ...). The major version is always 0 - it
+# cannot be bumped by this workflow.
+#
+# 1. Compute Version - bumps the chosen part (patch or minor) of a v0.Y.Z git tag:
+#    - on main, of the highest tag; the first release bumps from 0.0.0 (v0.0.1 or v0.1.0),
+#    - on release/0.Y.x, of the highest v0.Y.* tag; only "patch" is allowed, the line must already be released and must
+#      not be the newest one (which belongs to main).
+#    Refuses to run on other branches, on an already released commit, when the tag already exists or when a tag with a
+#    major version other than 0 exists.
+# 2. Build - runs the regular CI build (ci.yml) with the computed version.
+# 3. Publish - publishes the library modules to GitHub Packages, then creates the annotated v0.Y.Z git tag
+#    ("Release 0.Y.Z") and the GitHub release (marked as latest only from main) with notes showing how to add the
+#    GitHub Packages repository and a dependency on that version to a Gradle build.
+#
+# Git tags are prefixed with "v", versions are not. A release/0.Y.x branch runs its own copy of this workflow and of
+# ci.yml, so it needs their current versions.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to bump"
+        type: choice
+        options:
+          - "patch"
+          - "minor"
+        default: "patch"
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    name: Compute Version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      is-latest: ${{ steps.version.outputs.is-latest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compute Version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          release_tag='^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+          if [ "$BUMP" != "patch" ] && [ "$BUMP" != "minor" ]; then
+            echo "::error::Only patch and minor can be bumped, the major version stays 0, got $BUMP"
+            exit 1
+          fi
+
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            line=""
+          elif [[ "$GITHUB_REF" =~ ^refs/heads/release/0\.([0-9]+)\.x$ ]]; then
+            line="0.${BASH_REMATCH[1]}"
+          else
+            echo "::error::Releases can only be made from main or release/0.Y.x, got $GITHUB_REF"
+            exit 1
+          fi
+          if [ -z "$line" ]; then line_description="newest version line"; else line_description="version line $line"; fi
+          echo "Branch ${GITHUB_REF#refs/heads/} ($line_description), bump $BUMP, commit $GITHUB_SHA"
+
+          released=$(git tag --points-at HEAD | grep -E "$release_tag" || true)
+          if [ -n "$released" ]; then
+            echo "::error::Commit $GITHUB_SHA is already released as $released"
+            exit 1
+          fi
+
+          tags=$(git tag -l | grep -E "$release_tag" | sort -V || true)
+          if echo "$tags" | grep -qvE '^(v0\..*)?$'; then
+            echo "::error::Found a release tag with a major version other than 0: every release must be 0.Y.Z"
+            exit 1
+          fi
+          highest="$(echo "$tags" | tail -n 1)"
+          highest="${highest#v}"
+          echo "::group::Release tags ($(echo "$tags" | grep -c . || true))"
+          echo "${tags:-none}"
+          echo "::endgroup::"
+          echo "Highest release: ${highest:-none}"
+
+          if [ -z "$line" ]; then
+            # The first release bumps from 0.0.0, i.e. 0.0.1 or 0.1.0.
+            IFS=. read -r major minor patch <<< "${highest:-0.0.0}"
+            case "$BUMP" in
+              minor) version="0.$((minor + 1)).0" ;;
+              patch) version="0.$minor.$((patch + 1))" ;;
+            esac
+          else
+            if [ "$BUMP" != "patch" ]; then
+              echo "::error::Only patch releases can be made from release/$line.x, got $BUMP"
+              exit 1
+            fi
+            if [ "$line" = "${highest%.*}" ]; then
+              echo "::error::$line is the newest version line, release it from main"
+              exit 1
+            fi
+            line_highest=$(echo "$tags" | grep -E "^v${line//./\\.}\." | tail -n 1 || true)
+            if [ -z "$line_highest" ]; then
+              echo "::error::Version line $line has never been released, there is nothing to patch"
+              exit 1
+            fi
+            echo "Highest release in version line $line: $line_highest"
+            IFS=. read -r major minor patch <<< "${line_highest#v}"
+            version="0.$minor.$((patch + 1))"
+          fi
+          tag="v$version"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "::error::Tag $tag already exists"
+            exit 1
+          fi
+
+          is_latest=$([ -z "$line" ] && echo true || echo false)
+
+          echo "::notice::Releasing $tag from ${GITHUB_REF#refs/heads/}"
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "is-latest=$is_latest"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    # Ceiling for the jobs of the called workflow - the build job itself only uses `contents: read`, but the
+    # Dependabot auto-merge job (skipped outside of pull requests) declares write permissions, and a called workflow
+    # may not request more than its caller grants.
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    name: Publish
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+      IS_LATEST: ${{ needs.version.outputs.is-latest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: "true"
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publish "-Pversion=$VERSION" --no-configuration-cache
+
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          cat > release-notes.md <<'NOTES'
+          ## Usage
+
+          Modules are published to GitHub Packages, which requires a token with `read:packages` even to download public
+          packages.
+
+          ```kotlin
+          repositories {
+              mavenCentral()
+              maven("https://maven.pkg.github.com/jsenml/jsenml") {
+                  credentials {
+                      username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                      password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+                  }
+              }
+          }
+
+          dependencies {
+              implementation("io.github.jsenml:jsenml-json-jackson:@VERSION@")
+          }
+          ```
+          NOTES
+          sed -i "s/@VERSION@/$VERSION/" release-notes.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --annotate "$TAG" --message "Release $VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          echo "Pushed annotated tag $TAG"
+
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "$TAG" \
+            --latest="$IS_LATEST" \
+            --notes-file release-notes.md
