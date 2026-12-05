@@ -35,7 +35,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-tasks.named<Task>("build").configure {
+tasks.named<Task>("build") {
     dependsOn(tasks.named("installDist"))
 }
 

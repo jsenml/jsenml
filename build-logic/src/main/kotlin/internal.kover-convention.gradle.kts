@@ -3,6 +3,6 @@ plugins {
     id("org.jetbrains.kotlinx.kover")
 }
 
-tasks.named<Task>("check").configure {
+tasks.named<Task>("check") {
     finalizedBy(tasks.named("koverHtmlReport"), tasks.named("koverXmlReport"))
 }
