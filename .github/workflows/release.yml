@@ -9,8 +9,8 @@
 #    Refuses to run on other branches, on an already released commit, when the tag already exists or when a tag with a
 #    major version other than 0 exists.
 # 2. Build - runs the regular CI build (ci.yml) with the computed version.
-# 3. Publish - publishes the library modules to GitHub Packages, then creates the annotated v0.Y.Z git tag
-#    ("Release 0.Y.Z") and the GitHub release (marked as latest only from main) with notes showing how to add the
+# 3. Publish - publishes the library modules to GitHub Packages, then creates the GitHub release, which also creates
+#    the v0.Y.Z tag on the released commit (marked as latest only from main), with notes showing how to add the
 #    GitHub Packages repository and a dependency on that version to a Gradle build.
 #
 # Git tags are prefixed with "v", versions are not. A release/0.Y.x branch runs its own copy of this workflow and of
@@ -209,14 +209,10 @@ jobs:
           NOTES
           sed -i "s/@VERSION@/$VERSION/" release-notes.md
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag --annotate "$TAG" --message "Release $VERSION" "$GITHUB_SHA"
-          git push origin "refs/tags/$TAG"
-          echo "Pushed annotated tag $TAG"
-
+          # The release API creates the tag on the server. Pushing it with git is refused for GITHUB_TOKEN as soon as
+          # the tagged history contains workflow files ("without `workflows` permission").
           gh release create "$TAG" \
-            --verify-tag \
+            --target "$GITHUB_SHA" \
             --title "$TAG" \
             --latest="$IS_LATEST" \
             --notes-file release-notes.md
