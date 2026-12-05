@@ -176,7 +176,8 @@ jobs:
       - name: Publish to GitHub Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew publish "-Pversion=$VERSION" --no-configuration-cache
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: ./gradlew publish "-Pversion=$VERSION"
 
       - name: Create Release
         env:
