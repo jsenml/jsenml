@@ -19,6 +19,11 @@ updates:
       default-days: 3
     allow:
       - dependency-type: "direct"
+    groups:
+      jackson:
+        patterns:
+          - "tools.jackson*"
+          - "com.fasterxml.jackson*"
     ignore:
       - dependency-name: "*"
         update-types:
