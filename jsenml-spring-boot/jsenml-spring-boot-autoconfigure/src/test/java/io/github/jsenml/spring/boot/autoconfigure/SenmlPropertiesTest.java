@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jsenml.spring.boot.autoconfigure.gson.SenmlGsonAutoConfiguration;
 import io.github.jsenml.spring.boot.autoconfigure.jackson.SenmlJacksonAutoConfiguration;
-import io.github.jsenml.spring.boot.autoconfigure.springdoc.SenmlSpringDocAutoConfiguration;
+import io.github.jsenml.spring.boot.autoconfigure.swagger.SenmlSwaggerAutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -33,7 +33,7 @@ class SenmlPropertiesTest {
               AutoConfigurations.of(
                   SenmlGsonAutoConfiguration.class,
                   SenmlJacksonAutoConfiguration.class,
-                  SenmlSpringDocAutoConfiguration.class));
+                  SenmlSwaggerAutoConfiguration.class));
 
   @Test
   void givenNoProperties_whenContextStarts_thenRegistersEnabledProperties() {

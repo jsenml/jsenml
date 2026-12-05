@@ -105,9 +105,10 @@ autoconfiguring it.
 
 ## springdoc-openapi
 
-With springdoc-openapi on the classpath, `SenmlSpringDocAutoConfiguration` registers a `SenmlModelConverter`
-describing `SenmlPack` and `SenmlRecord` in their SenML representation (`bn` instead of `baseName`), as reusable
-`SenmlPack` and `SenmlRecord` components. Define a `SenmlModelConverter` bean to replace it.
+With Swagger Core on the classpath, as it is with springdoc-openapi, `SenmlSwaggerAutoConfiguration` registers a
+`SenmlModelConverter` bean, which springdoc-openapi picks up. It describes `SenmlPack` and `SenmlRecord` in their
+SenML representation (`bn` instead of `baseName`), as reusable `SenmlPack` and `SenmlRecord` components. Define a
+`SenmlModelConverter` bean to replace it.
 
 The default converter, `DefaultSenmlModelConverter`, depends on Swagger Core only, so outside of Spring it can be
 registered with `ModelConverters.getInstance().addConverter(new DefaultSenmlModelConverter())`.

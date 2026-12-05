@@ -21,20 +21,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
-import io.github.jsenml.spring.boot.autoconfigure.swagger.DefaultSenmlModelConverter;
-import io.github.jsenml.spring.boot.autoconfigure.swagger.SenmlModelConverter;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springdoc.core.configuration.SpringDocConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.test.context.FilteredClassLoader;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,46 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-class SenmlSpringDocAutoConfigurationTest {
-
-  private final ApplicationContextRunner contextRunner =
-      new ApplicationContextRunner()
-          .withConfiguration(AutoConfigurations.of(SenmlSpringDocAutoConfiguration.class));
-
-  @Test
-  void givenSpringdocOnClasspath_whenContextStarts_thenRegistersConverter() {
-    contextRunner.run(context -> assertThat(context).hasSingleBean(SenmlModelConverter.class));
-  }
-
-  @Test
-  void givenUserDefinedConverter_whenContextStarts_thenBacksOff() {
-    contextRunner
-        .withUserConfiguration(CustomConverterConfiguration.class)
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(SenmlModelConverter.class);
-              assertThat(context.getBean(SenmlModelConverter.class))
-                  .isSameAs(context.getBean("customSenmlModelConverter"));
-            });
-  }
-
-  @Test
-  void givenSpringdocNotOnClasspath_whenContextStarts_thenDoesNotRegisterConverter() {
-    contextRunner
-        .withClassLoader(new FilteredClassLoader(SpringDocConfiguration.class))
-        .run(
-            context -> {
-              assertThat(context).hasNotFailed();
-              assertThat(context).doesNotHaveBean(SenmlModelConverter.class);
-            });
-  }
-
-  @Test
-  void givenJsenmlDisabled_whenContextStarts_thenDoesNotRegisterConverter() {
-    contextRunner
-        .withPropertyValues(SenmlProperties.ENABLED_PROPERTY + "=false")
-        .run(context -> assertThat(context).doesNotHaveBean(SenmlModelConverter.class));
-  }
+class SenmlSpringDocTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"openapi_3_0", "openapi_3_1"})
@@ -122,15 +74,6 @@ class SenmlSpringDocAutoConfigurationTest {
               assertThat(docs.at("/components/schemas/SenmlRecord/properties").has("baseName"))
                   .isFalse();
             });
-  }
-
-  @Configuration
-  static class CustomConverterConfiguration {
-
-    @Bean
-    SenmlModelConverter customSenmlModelConverter() {
-      return new DefaultSenmlModelConverter();
-    }
   }
 
   @Configuration
