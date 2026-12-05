@@ -58,11 +58,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Code style is checked only on newer Javas - the formatters do not run on Java 17.
+      - name: Gradle Code Style Check
+        if: ${{ matrix.java >= 21 }}
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: ./gradlew spotlessCheck
+
       - name: Gradle Build
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
           VERSION: ${{ inputs.version }}
-        run: ./gradlew build ${VERSION:+"-Pversion=$VERSION"}
+        run: ./gradlew build -x spotlessCheck ${VERSION:+"-Pversion=$VERSION"}
 
   automerge:
     name: Dependabot PR Auto-Merge

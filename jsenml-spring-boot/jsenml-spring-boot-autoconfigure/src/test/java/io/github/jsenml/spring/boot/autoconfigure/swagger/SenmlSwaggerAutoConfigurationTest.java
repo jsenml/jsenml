@@ -42,23 +42,21 @@ class SenmlSwaggerAutoConfigurationTest {
   void givenUserDefinedConverter_whenContextStarts_thenBacksOff() {
     contextRunner
         .withUserConfiguration(CustomConverterConfiguration.class)
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(SenmlModelConverter.class);
-              assertThat(context.getBean(SenmlModelConverter.class))
-                  .isSameAs(context.getBean("customSenmlModelConverter"));
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlModelConverter.class);
+          assertThat(context.getBean(SenmlModelConverter.class))
+              .isSameAs(context.getBean("customSenmlModelConverter"));
+        });
   }
 
   @Test
   void givenSwaggerCoreNotOnClasspath_whenContextStarts_thenDoesNotRegisterConverter() {
     contextRunner
         .withClassLoader(new FilteredClassLoader(ModelConverter.class))
-        .run(
-            context -> {
-              assertThat(context).hasNotFailed();
-              assertThat(context).doesNotHaveBean(SenmlModelConverter.class);
-            });
+        .run(context -> {
+          assertThat(context).hasNotFailed();
+          assertThat(context).doesNotHaveBean(SenmlModelConverter.class);
+        });
   }
 
   @Test

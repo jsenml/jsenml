@@ -101,93 +101,83 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
 
   @Test
   void givenJackson_whenBuildingServerConverters_thenAddsSenmlCborConverterLast() {
-    jacksonContextRunner.run(
-        context -> {
-          HttpMessageConverters.ServerBuilder builder =
-              HttpMessageConverters.forServer().registerDefaults();
-          context.getBean(SenmlCborServerHttpMessageConvertersCustomizer.class).customize(builder);
+    jacksonContextRunner.run(context -> {
+      HttpMessageConverters.ServerBuilder builder =
+          HttpMessageConverters.forServer().registerDefaults();
+      context.getBean(SenmlCborServerHttpMessageConvertersCustomizer.class).customize(builder);
 
-          assertSenmlCborConverterLast(builder.build());
-        });
+      assertSenmlCborConverterLast(builder.build());
+    });
   }
 
   @Test
   void givenJackson_whenBuildingClientConverters_thenAddsSenmlCborConverterLast() {
-    jacksonContextRunner.run(
-        context -> {
-          HttpMessageConverters.ClientBuilder builder =
-              HttpMessageConverters.forClient().registerDefaults();
-          context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class).customize(builder);
+    jacksonContextRunner.run(context -> {
+      HttpMessageConverters.ClientBuilder builder =
+          HttpMessageConverters.forClient().registerDefaults();
+      context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class).customize(builder);
 
-          assertSenmlCborConverterLast(builder.build());
-        });
+      assertSenmlCborConverterLast(builder.build());
+    });
   }
 
   @Test
   void givenUserDefinedServerCustomizer_whenContextStarts_thenBacksOffOnlyServerCustomizer() {
     jacksonContextRunner
         .withUserConfiguration(CustomServerCustomizerConfiguration.class)
-        .run(
-            context -> {
-              assertThat(context)
-                  .hasSingleBean(SenmlCborServerHttpMessageConvertersCustomizer.class);
-              assertThat(context.getBean(SenmlCborServerHttpMessageConvertersCustomizer.class))
-                  .isSameAs(context.getBean("senmlCborServerHttpMessageConvertersCustomizerExt"));
-              assertThat(context)
-                  .hasSingleBean(SenmlCborClientHttpMessageConvertersCustomizer.class);
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlCborServerHttpMessageConvertersCustomizer.class);
+          assertThat(context.getBean(SenmlCborServerHttpMessageConvertersCustomizer.class))
+              .isSameAs(context.getBean("senmlCborServerHttpMessageConvertersCustomizerExt"));
+          assertThat(context).hasSingleBean(SenmlCborClientHttpMessageConvertersCustomizer.class);
+        });
   }
 
   @Test
   void givenUserDefinedClientCustomizer_whenContextStarts_thenBacksOffOnlyClientCustomizer() {
     jacksonContextRunner
         .withUserConfiguration(CustomClientCustomizerConfiguration.class)
-        .run(
-            context -> {
-              assertThat(context)
-                  .hasSingleBean(SenmlCborClientHttpMessageConvertersCustomizer.class);
-              assertThat(context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class))
-                  .isSameAs(context.getBean("senmlCborClientHttpMessageConvertersCustomizerExt"));
-              assertThat(context)
-                  .hasSingleBean(SenmlCborServerHttpMessageConvertersCustomizer.class);
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlCborClientHttpMessageConvertersCustomizer.class);
+          assertThat(context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class))
+              .isSameAs(context.getBean("senmlCborClientHttpMessageConvertersCustomizerExt"));
+          assertThat(context).hasSingleBean(SenmlCborServerHttpMessageConvertersCustomizer.class);
+        });
   }
 
   @Test
   void givenJsenmlCborJacksonNotOnClasspath_whenPostingSenmlCborBody_thenRespondsUnsupported() {
     jacksonContextRunner
         .withClassLoader(new FilteredClassLoader(SenmlCborJacksonModule.class))
-        .run(
-            context -> {
-              assertNoCustomizers(context);
-              client(context)
-                  .post()
-                  .uri(SenmlPackController.PATH)
-                  .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
-                  .body(SenmlCbor.toCbor(PACK))
-                  .exchange()
-                  .expectStatus()
-                  .isEqualTo(415);
-            });
+        .run(context -> {
+          assertNoCustomizers(context);
+          client(context)
+              .post()
+              .uri(SenmlPackController.PATH)
+              .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
+              .body(SenmlCbor.toCbor(PACK))
+              .exchange()
+              .expectStatus()
+              .isEqualTo(415);
+        });
   }
 
   @Test
   void givenCborConverterDisabled_whenPostingSenmlCborBody_thenRespondsUnsupported() {
     jacksonContextRunner
         .withPropertyValues(SenmlProperties.CONVERTER_CBOR_ENABLED_PROPERTY + "=false")
-        .run(
-            context -> {
-              assertNoCustomizers(context);
-              assertEcho(context, SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK));
-              client(context)
-                  .post()
-                  .uri(SenmlPackController.PATH)
-                  .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
-                  .body(SenmlCbor.toCbor(PACK))
-                  .exchange()
-                  .expectStatus()
-                  .isEqualTo(415);
-            });
+        .run(context -> {
+          assertNoCustomizers(context);
+          assertEcho(context, SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK));
+          client(context)
+              .post()
+              .uri(SenmlPackController.PATH)
+              .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
+              .body(SenmlCbor.toCbor(PACK))
+              .exchange()
+              .expectStatus()
+              .isEqualTo(415);
+        });
   }
 
   @Test
