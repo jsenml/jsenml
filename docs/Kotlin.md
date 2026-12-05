@@ -5,9 +5,8 @@ collections and sequences. It works with every backend: it only builds the model
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.jsenml:jsenml-bom:<version>"))
-    implementation("io.github.jsenml:jsenml-json-jackson")
-    implementation("io.github.jsenml:jsenml-kotlin")
+    implementation("io.github.jsenml:jsenml-json-jackson:<version>")
+    implementation("io.github.jsenml:jsenml-kotlin:<version>")
 }
 ```
 

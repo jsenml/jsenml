@@ -12,7 +12,6 @@ with pluggable backends discovered via `java.util.ServiceLoader`.
 - Backends must produce identical output. Shared behavior is tested in `AbstractSenml<Format>CodecTest` (test fixtures
   of the format module), RFC 8428 examples are in `RfcExamples` (`jsenml-api` test fixtures) - extend them instead of
   duplicating tests per backend.
-- New published modules go to `jsenml-bom`.
 - No Java records in public API.
 
 ## Documentation

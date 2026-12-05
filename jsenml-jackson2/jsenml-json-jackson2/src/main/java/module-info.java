@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
+import io.github.jsenml.json.jackson2.JacksonSenmlJsonCodecProvider;
 import io.github.jsenml.json.jackson2.SenmlJsonJacksonModule;
+import io.github.jsenml.json.spi.SenmlJsonCodecProvider;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -33,8 +35,8 @@ module io.github.jsenml.json.jackson2 {
 
   exports io.github.jsenml.json.jackson2;
 
-  provides io.github.jsenml.json.spi.SenmlJsonCodecProvider with
-      io.github.jsenml.json.jackson2.JacksonSenmlJsonCodecProvider;
+  provides SenmlJsonCodecProvider with
+      JacksonSenmlJsonCodecProvider;
   provides com.fasterxml.jackson.databind.Module with
       SenmlJsonJacksonModule;
 }

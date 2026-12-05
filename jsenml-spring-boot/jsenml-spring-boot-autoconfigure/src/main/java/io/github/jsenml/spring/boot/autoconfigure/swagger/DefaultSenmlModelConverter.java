@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.jsenml.spring.boot.autoconfigure.springdoc;
+package io.github.jsenml.spring.boot.autoconfigure.swagger;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
@@ -31,10 +31,14 @@ import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** Default {@link SenmlModelConverter}, registered by {@link SenmlSpringDocAutoConfiguration}. */
-final class DefaultSenmlModelConverter implements SenmlModelConverter {
+/**
+ * Default {@link SenmlModelConverter}. Spring Boot registers it as a bean, outside of Spring it can
+ * be added with {@code ModelConverters.getInstance().addConverter(...)}.
+ */
+public final class DefaultSenmlModelConverter implements SenmlModelConverter {
 
-  DefaultSenmlModelConverter() {}
+  /** Creates a new instance of this converter. */
+  public DefaultSenmlModelConverter() {}
 
   @Override
   public @Nullable Schema<?> resolve(

@@ -11,10 +11,9 @@ picks it up at runtime when it is on the classpath.
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.jsenml:jsenml-bom:<version>"))
-    implementation("io.github.jsenml:jsenml-spring-boot-starter")
+    implementation("io.github.jsenml:jsenml-spring-boot-starter:<version>")
     // optional, picked up at runtime
-    implementation("io.github.jsenml:jsenml-cbor-jackson")
+    implementation("io.github.jsenml:jsenml-cbor-jackson:<version>")
 }
 ```
 
@@ -109,6 +108,9 @@ autoconfiguring it.
 With springdoc-openapi on the classpath, `SenmlSpringDocAutoConfiguration` registers a `SenmlModelConverter`
 describing `SenmlPack` and `SenmlRecord` in their SenML representation (`bn` instead of `baseName`), as reusable
 `SenmlPack` and `SenmlRecord` components. Define a `SenmlModelConverter` bean to replace it.
+
+The default converter, `DefaultSenmlModelConverter`, depends on Swagger Core only, so outside of Spring it can be
+registered with `ModelConverters.getInstance().addConverter(new DefaultSenmlModelConverter())`.
 
 ## Test slices
 

@@ -17,6 +17,8 @@
 package io.github.jsenml.spring.boot.autoconfigure.springdoc;
 
 import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
+import io.github.jsenml.spring.boot.autoconfigure.swagger.DefaultSenmlModelConverter;
+import io.github.jsenml.spring.boot.autoconfigure.swagger.SenmlModelConverter;
 import io.swagger.v3.core.converter.ModelConverter;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -34,7 +36,7 @@ import org.springframework.context.annotation.Bean;
 @AutoConfiguration
 @EnableConfigurationProperties(SenmlProperties.class)
 @ConditionalOnBooleanProperty(name = SenmlProperties.ENABLED_PROPERTY, matchIfMissing = true)
-@ConditionalOnClass({ModelConverter.class, SpringDocConfiguration.class})
+@ConditionalOnClass(SpringDocConfiguration.class)
 public final class SenmlSpringDocAutoConfiguration {
 
   /** Creates a new instance of this autoconfiguration. */

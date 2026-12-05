@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.jsenml.spring.boot.autoconfigure.springdoc;
+package io.github.jsenml.spring.boot.autoconfigure.swagger;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;

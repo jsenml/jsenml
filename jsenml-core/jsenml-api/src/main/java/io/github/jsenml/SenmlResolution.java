@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,6 +45,11 @@ final class SenmlResolution {
   private final double nowSeconds;
   private final Set<String> extensions;
   private final List<SenmlViolation> violations = new ArrayList<>();
+
+  /**
+   * Position of the record being processed, advanced only by {@link #resolve} and {@link
+   * #validate(SenmlRecord)}.
+   */
   private int index;
 
   private String baseName = "";
@@ -168,6 +174,7 @@ final class SenmlResolution {
             .build();
 
     validate(record, resolvedRecord);
+    index++;
     return resolvedRecord;
   }
 
@@ -178,6 +185,7 @@ final class SenmlResolution {
    */
   void validate(SenmlRecord resolvedRecord) {
     validate(resolvedRecord, resolvedRecord);
+    index++;
   }
 
   /**
@@ -193,7 +201,7 @@ final class SenmlResolution {
 
   /**
    * Checks mandatory extensions of the original record and the resolved record against RFC 8428,
-   * Sections 4.2, 4.4 and 4.5.1, then moves on to the next record.
+   * Sections 4.2, 4.4 and 4.5.1.
    */
   private void validate(SenmlRecord record, SenmlRecord resolvedRecord) {
     for (String extension : record.getExtensions().names()) {
@@ -207,26 +215,20 @@ final class SenmlResolution {
       violations.add(
           SenmlViolation.from(index, "resolved name is empty or contains invalid characters"));
     }
-    int valueCount = 0;
-    if (resolvedRecord.getValue() != null) {
-      valueCount++;
-    }
-    if (resolvedRecord.getStringValue() != null) {
-      valueCount++;
-    }
-    if (resolvedRecord.getBooleanValue() != null) {
-      valueCount++;
-    }
-    if (resolvedRecord.getDataValue() != null) {
-      valueCount++;
-    }
+    long valueCount =
+        Stream.of(
+                resolvedRecord.getValue(),
+                resolvedRecord.getStringValue(),
+                resolvedRecord.getBooleanValue(),
+                resolvedRecord.getDataValue())
+            .filter(Objects::nonNull)
+            .count();
     if (valueCount > 1) {
       violations.add(SenmlViolation.from(index, "more than one value field"));
     }
     if (valueCount == 0 && resolvedRecord.getSum() == null) {
       violations.add(SenmlViolation.from(index, "neither value nor sum"));
     }
-    index++;
   }
 
   /** Labels starting with {@code b} have base semantics, see RFC 8428, Section 12.2. */

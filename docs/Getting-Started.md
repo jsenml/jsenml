@@ -2,41 +2,30 @@
 
 ## Dependencies
 
-All modules are published under the `io.github.jsenml` group. Import `jsenml-bom` to align their versions, then add a
-backend of every representation you need. A backend brings its API modules (`jsenml-api` and `jsenml-json`,
-or `jsenml-cbor`) with it.
+All modules are published under the `io.github.jsenml` group and share one version. Add a backend of every
+representation you need. A backend brings its API modules (`jsenml-api` and `jsenml-json`, or `jsenml-cbor`) with it.
 
 Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.jsenml:jsenml-bom:<version>"))
-    implementation("io.github.jsenml:jsenml-json-jackson")
+    implementation("io.github.jsenml:jsenml-json-jackson:<version>")
 }
 ```
 
 Maven:
 
 ```xml
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.github.jsenml</groupId>
-            <artifactId>jsenml-bom</artifactId>
-            <version>${jsenml.version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-
 <dependencies>
     <dependency>
         <groupId>io.github.jsenml</groupId>
         <artifactId>jsenml-json-jackson</artifactId>
+        <version>${jsenml.version}</version>
     </dependency>
 </dependencies>
 ```
+
+Use the same version for every JSenML module in a project.
 
 ## Choosing backends
 

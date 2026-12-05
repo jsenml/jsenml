@@ -19,7 +19,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "jsenml"
 
-include(":jsenml-bom")
 include(":jsenml-core:jsenml-api")
 include(":jsenml-core:jsenml-json")
 include(":jsenml-core:jsenml-cbor")

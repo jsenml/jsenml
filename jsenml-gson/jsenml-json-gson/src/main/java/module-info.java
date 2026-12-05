@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import io.github.jsenml.json.gson.GsonSenmlJsonCodecProvider;
+import io.github.jsenml.json.spi.SenmlJsonCodecProvider;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -30,6 +32,6 @@ module io.github.jsenml.json.gson {
 
   exports io.github.jsenml.json.gson;
 
-  provides io.github.jsenml.json.spi.SenmlJsonCodecProvider with
-      io.github.jsenml.json.gson.GsonSenmlJsonCodecProvider;
+  provides SenmlJsonCodecProvider with
+      GsonSenmlJsonCodecProvider;
 }

@@ -9,7 +9,6 @@ plugins {
 }
 
 dependencies {
-    nmcpAggregation(project(":jsenml-bom"))
     nmcpAggregation(project(":jsenml-core:jsenml-api"))
     nmcpAggregation(project(":jsenml-core:jsenml-cbor"))
     nmcpAggregation(project(":jsenml-core:jsenml-json"))

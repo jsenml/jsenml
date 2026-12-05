@@ -15,7 +15,6 @@ The build uses a JDK 25 toolchain (provisioned by Gradle if missing). Library ma
 
 - `build-logic/` - convention plugins (`internal.java-library-convention`, `internal.errorprone-convention`,
   `internal.kover-convention`, `internal.publishing-convention`, `internal.idea-convention`, ...).
-- `jsenml-bom/` - the BOM.
 - `jsenml-core/`, `jsenml-jackson/`, `jsenml-jackson2/`, `jsenml-gson/`, `jsenml-spring-boot/` - module groups, see
   [Modules](./Modules.md).
 - `examples/` - example applications, see [Examples](./Examples.md).

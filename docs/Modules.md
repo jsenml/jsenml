@@ -1,11 +1,7 @@
 # Modules
 
-Every module is published under the `io.github.jsenml` group, with versions aligned by `jsenml-bom`. Library modules
+Every module is published under the `io.github.jsenml` group and shares one version. Library modules
 are JPMS modules (`module-info.java`); the Kotlin and Spring Boot modules declare an `Automatic-Module-Name`.
-
-## BOM
-
-- `jsenml-bom` - Maven BOM (Gradle platform) aligning versions of all modules below.
 
 ## Core
 

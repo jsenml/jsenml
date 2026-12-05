@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import io.github.jsenml.cbor.jackson2.JacksonSenmlCborCodecProvider;
+import io.github.jsenml.cbor.spi.SenmlCborCodecProvider;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -33,6 +35,6 @@ module io.github.jsenml.cbor.jackson2 {
 
   exports io.github.jsenml.cbor.jackson2;
 
-  provides io.github.jsenml.cbor.spi.SenmlCborCodecProvider with
-      io.github.jsenml.cbor.jackson2.JacksonSenmlCborCodecProvider;
+  provides SenmlCborCodecProvider with
+      JacksonSenmlCborCodecProvider;
 }

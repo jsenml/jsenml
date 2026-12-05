@@ -11,12 +11,11 @@ backends - lives in [`docs/`](docs) and is published to the [wiki](https://githu
 
 ## Installation
 
-Import the BOM and add a backend of each representation you need:
+Add a backend of each representation you need, the API modules come with it:
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.jsenml:jsenml-bom:<version>"))
-    implementation("io.github.jsenml:jsenml-json-jackson")
+    implementation("io.github.jsenml:jsenml-json-jackson:<version>")
 }
 ```
 

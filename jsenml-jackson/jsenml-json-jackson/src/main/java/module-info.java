@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
+import io.github.jsenml.json.jackson.JacksonSenmlJsonCodecProvider;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
+import io.github.jsenml.json.spi.SenmlJsonCodecProvider;
 import org.jspecify.annotations.NullMarked;
+import tools.jackson.databind.JacksonModule;
 
 /**
  * Jackson 3 backend for JSenML, SenML (RFC 8428) library for Java.
@@ -31,8 +34,8 @@ module io.github.jsenml.json.jackson {
 
   exports io.github.jsenml.json.jackson;
 
-  provides io.github.jsenml.json.spi.SenmlJsonCodecProvider with
-      io.github.jsenml.json.jackson.JacksonSenmlJsonCodecProvider;
-  provides tools.jackson.databind.JacksonModule with
+  provides SenmlJsonCodecProvider with
+      JacksonSenmlJsonCodecProvider;
+  provides JacksonModule with
       SenmlJsonJacksonModule;
 }

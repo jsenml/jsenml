@@ -23,7 +23,6 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 - Add SenML schemas to `springdoc-openapi` documents.
 - Add registration of auto-configuration in Spring Boot test slices.
 - Add `jsenml-spring-boot-starter`.
-- Add `jsenml-bom`.
 
 [keepachangelog]: https://keepachangelog.com/en/1.1.0/
 

@@ -22,6 +22,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
+import io.github.jsenml.spring.boot.autoconfigure.swagger.DefaultSenmlModelConverter;
+import io.github.jsenml.spring.boot.autoconfigure.swagger.SenmlModelConverter;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

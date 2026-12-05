@@ -48,7 +48,7 @@ public final class SenmlTypeAdapterFactory implements TypeAdapterFactory {
    * @return SenML type adapter, or {@code null} for unsupported types
    */
   @Override
-  @SuppressWarnings("unchecked")
+  @SuppressWarnings("unchecked") // rawType is a SenmlPack or SenmlRecord, so T matches the adapter
   public <T> @Nullable TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
     Class<? super T> rawType = type.getRawType();
     if (SenmlPack.class.isAssignableFrom(rawType)) {

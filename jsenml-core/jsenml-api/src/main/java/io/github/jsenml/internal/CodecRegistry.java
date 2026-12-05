@@ -99,7 +99,8 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @throws SenmlException if no provider with given name is available
    */
   public C codec(String name) {
-    P provider = providers().get(name);
+    Map<String, P> available = providers();
+    P provider = available.get(name);
     if (provider == null) {
       throw new SenmlException(
           "No "
@@ -107,7 +108,7 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
               + " named '"
               + name
               + "' found, available: "
-              + providers().keySet());
+              + available.keySet());
     }
     return codecs.computeIfAbsent(name, key -> provider.create());
   }

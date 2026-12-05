@@ -22,10 +22,6 @@ publishing {
                 from(components["java"])
             }
 
-            plugins.withType<JavaPlatformPlugin> {
-                from(components["javaPlatform"])
-            }
-
             pom {
                 name = internalBuild.displayName
                 description = internalBuild.description
