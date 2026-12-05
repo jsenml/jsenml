@@ -5,17 +5,37 @@
 All modules are published under the `io.github.jsenml` group and share one version. Add a backend of every
 representation you need. A backend brings its API modules (`jsenml-api` and `jsenml-json`, or `jsenml-cbor`) with it.
 
+The modules are published to GitHub Packages, not to Maven Central. GitHub requires a personal access token with
+`read:packages` to download from it, even for public packages.
+
 Gradle (Kotlin DSL):
 
 ```kotlin
+repositories {
+    mavenCentral()
+    maven("https://maven.pkg.github.com/jsenml/jsenml") {
+        credentials {
+            username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+            password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
+
 dependencies {
     implementation("io.github.jsenml:jsenml-json-jackson:<version>")
 }
 ```
 
-Maven:
+Maven, with the repository in `pom.xml` and the token in `~/.m2/settings.xml` under a server with the same `id`:
 
 ```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/jsenml/jsenml</url>
+    </repository>
+</repositories>
+
 <dependencies>
     <dependency>
         <groupId>io.github.jsenml</groupId>

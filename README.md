@@ -11,9 +11,21 @@ backends - lives in [`docs/`](docs) and is published to the [wiki](https://githu
 
 ## Installation
 
-Add a backend of each representation you need, the API modules come with it:
+JSenML is published to [GitHub Packages](https://github.com/orgs/jsenml/packages), not to Maven Central. GitHub requires
+a personal access token with `read:packages` to download from it. Add the repository and a backend of each
+representation you need, the API modules come with it:
 
 ```kotlin
+repositories {
+    mavenCentral()
+    maven("https://maven.pkg.github.com/jsenml/jsenml") {
+        credentials {
+            username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+            password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
+
 dependencies {
     implementation("io.github.jsenml:jsenml-json-jackson:<version>")
 }
