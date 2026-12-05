@@ -17,7 +17,8 @@ The build uses a JDK 25 toolchain (provisioned by Gradle if missing). Library ma
   `internal.kover-convention`, `internal.publishing-convention`, `internal.idea-convention`, ...).
 - `jsenml-core/`, `jsenml-jackson/`, `jsenml-jackson2/`, `jsenml-gson/`, `jsenml-spring-boot/` - module groups, see
   [Modules](./Modules.md).
-- `examples/` - example applications, see [Examples](./Examples.md).
+- `examples/` - example applications, see [Examples](./Examples.md). Tests of the messaging examples start brokers in
+  Testcontainers, so `build` needs Docker.
 - `docs/` - these pages.
 
 Versions of all dependencies are in `gradle/libs.versions.toml`.

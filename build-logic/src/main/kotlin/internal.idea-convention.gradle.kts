@@ -24,16 +24,6 @@ idea {
                     taskNames = listOf("spotlessApply")
                     projectPath = rootProject.rootDir.absolutePath
                 }
-                create<Application>("Run [example-webflux]") {
-                    mainClass = "com.example.webflux.WebFluxApplicationKt"
-                    moduleName = "jsenml.examples.example-webflux.main"
-                    workingDirectory = rootProject.rootDir.absolutePath
-                }
-                create<Application>("Run [example-webmvc]") {
-                    mainClass = "com.example.webmvc.WebMvcApplicationKt"
-                    moduleName = "jsenml.examples.example-webmvc.main"
-                    workingDirectory = rootProject.rootDir.absolutePath
-                }
                 create<JUnit>("JUnit [jsenml-api]") {
                     moduleName = "jsenml.jsenml-core.jsenml-api.test"
                     workingDirectory = rootProject.rootDir.absolutePath
@@ -83,6 +73,26 @@ idea {
                     moduleName = "jsenml.jsenml-core.jsenml-kotlin.test"
                     workingDirectory = rootProject.rootDir.absolutePath
                     packageName = "io.github.jsenml.kotlin"
+                }
+                create<Application>("Run [example-webflux]") {
+                    mainClass = "com.example.webflux.WebFluxApplicationKt"
+                    moduleName = "jsenml.examples.example-webflux.main"
+                    workingDirectory = rootProject.rootDir.absolutePath
+                }
+                create<Application>("Run [example-webmvc]") {
+                    mainClass = "com.example.webmvc.WebMvcApplicationKt"
+                    moduleName = "jsenml.examples.example-webmvc.main"
+                    workingDirectory = rootProject.rootDir.absolutePath
+                }
+                create<Application>("Run [example-kafka]") {
+                    mainClass = "com.example.kafka.KafkaApplicationKt"
+                    moduleName = "jsenml.examples.example-kafka.main"
+                    workingDirectory = rootProject.rootDir.absolutePath
+                }
+                create<Application>("Run [example-rabbitmq]") {
+                    mainClass = "com.example.rabbitmq.RabbitMqApplicationKt"
+                    moduleName = "jsenml.examples.example-rabbitmq.main"
+                    workingDirectory = rootProject.rootDir.absolutePath
                 }
             }
         }
