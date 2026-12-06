@@ -21,4 +21,4 @@ for removal and is not autoconfigured.
 
 Autoconfiguration, the Jackson 3 JSON backend (`jsenml-json-jackson`) and `spring-boot-starter-jackson`. Everything
 else is optional and picked up at runtime when on the classpath: add `jsenml-cbor-jackson` for CBOR, `jsenml-json-gson`
-for Boot's `Gson`, `jsenml-kotlin` for the Kotlin DSL.
+for Boot's `Gson`.

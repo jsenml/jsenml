@@ -1,7 +1,7 @@
 # Modules
 
 Every module is published under the `io.github.jsenml` group and shares one version. Library modules
-are JPMS modules (`module-info.java`); the Kotlin and Spring Boot modules declare an `Automatic-Module-Name`.
+are JPMS modules (`module-info.java`); the Spring Boot modules declare an `Automatic-Module-Name`.
 
 ## Core
 
@@ -15,8 +15,6 @@ yourself.
   `SenmlJson` entry point.
 - `jsenml-cbor` (`io.github.jsenml.cbor`) - SenML CBOR: `SenmlCborCodec`, its SPI, integer labels (`SenmlCborFormat`)
   and the `SenmlCbor` entry point.
-- `jsenml-kotlin` (`io.github.jsenml.kotlin`) - Kotlin DSL (`buildSenmlPack`), `SenmlRecord.copy`,
-  `SenmlExtensions.copy` and conversions from collections and sequences. See [Kotlin](./Kotlin.md).
 
 The format modules publish shared contract tests in their test fixtures (`AbstractSenmlJsonCodecTest`, ...), see
 [Writing a Backend](./Writing-a-Backend.md).

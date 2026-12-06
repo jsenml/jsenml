@@ -13,7 +13,6 @@
 
 **Integrations**
 
-- [Kotlin](./Kotlin.md)
 - [Spring Boot](./Spring-Boot.md)
 
 **Contributing**

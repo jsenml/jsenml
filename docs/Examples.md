@@ -60,8 +60,7 @@ disabled in them with `example.scheduler.enabled=false`.
 
 ## Producer
 
-[`example-producer`][example-producer] sends packs of random measurements of a simulated device, built with the Kotlin
-DSL:
+[`example-producer`][example-producer] sends packs of random measurements of a simulated device, built with the Java builders:
 
 ```shell
 ./gradlew :examples:example-producer:runJson

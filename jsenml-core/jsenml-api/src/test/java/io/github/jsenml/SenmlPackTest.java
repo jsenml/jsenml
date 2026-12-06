@@ -325,21 +325,21 @@ class SenmlPackTest {
     SenmlPack pack =
         SenmlPack.of(SenmlRecord.builder().baseName("a").baseSum(100.0).time(1.5e9).build());
 
-    assertThat(pack.resolve(NOW).getRecords().getFirst().getSum()).isEqualTo(100.0);
+    assertThat(pack.resolve(NOW).getFirst().getSum()).isEqualTo(100.0);
   }
 
   @Test
   void givenSumWithoutBaseSum_whenResolving_thenKeepsSum() {
     SenmlPack pack = SenmlPack.of(SenmlRecord.builder().name("a").sum(5.0).time(1.5e9).build());
 
-    assertThat(pack.resolve(NOW).getRecords().getFirst().getSum()).isEqualTo(5.0);
+    assertThat(pack.resolve(NOW).getFirst().getSum()).isEqualTo(5.0);
   }
 
   @Test
   void givenNoBaseSumAndNoSum_whenResolving_thenSumIsAbsent() {
     SenmlPack pack = SenmlPack.of(SenmlRecord.builder().name("a").value(1.0).time(1.5e9).build());
 
-    assertThat(pack.resolve(NOW).getRecords().getFirst().getSum()).isNull();
+    assertThat(pack.resolve(NOW).getFirst().getSum()).isNull();
   }
 
   @Test
@@ -347,7 +347,7 @@ class SenmlPackTest {
     SenmlPack pack =
         SenmlPack.of(SenmlRecord.builder().name("a").unit("W").value(1500.0).sum(3.6e6).build());
 
-    SenmlRecord record = pack.resolve(NOW).getRecords().getFirst();
+    SenmlRecord record = pack.resolve(NOW).getFirst();
 
     assertThat(record.getValue()).isEqualTo(1500.0);
     assertThat(record.getSum()).isEqualTo(3.6e6);
@@ -378,7 +378,7 @@ class SenmlPackTest {
     SenmlPack pack =
         SenmlPack.of(SenmlRecord.builder().name("a").value(1.0).time(268_435_456.0).build());
 
-    assertThat(pack.resolve(NOW).getRecords().getFirst().getTime()).isEqualTo(268_435_456.0);
+    assertThat(pack.resolve(NOW).getFirst().getTime()).isEqualTo(268_435_456.0);
   }
 
   @Test
@@ -390,7 +390,7 @@ class SenmlPackTest {
 
     assertThat(pack.resolve(NOW).getRecords())
         .allSatisfy(record -> assertThat(record.getBaseVersion()).isEqualTo(11));
-    assertThat(pack.resolve(NOW).getRecords().getFirst().getUpdateTime()).isEqualTo(30.0);
+    assertThat(pack.resolve(NOW).getFirst().getUpdateTime()).isEqualTo(30.0);
   }
 
   @Test
@@ -406,7 +406,7 @@ class SenmlPackTest {
                 .value(1.0)
                 .build());
 
-    SenmlRecord record = pack.resolve(NOW).getRecords().getFirst();
+    SenmlRecord record = pack.resolve(NOW).getFirst();
 
     assertThat(record.getBaseName()).isNull();
     assertThat(record.getBaseTime()).isNull();

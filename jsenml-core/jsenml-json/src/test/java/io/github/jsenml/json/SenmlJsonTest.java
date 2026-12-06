@@ -41,7 +41,7 @@ class SenmlJsonTest {
   void givenRegisteredProviders_whenGettingDefaultJsonCodec_thenUsesHighestPriority() {
     assertThat(SenmlJson.jsonCodec()).isEqualTo(new TestProviders.NamedCodec("high"));
     assertThat(SenmlJson.toJson(SenmlPack.empty())).isEqualTo("high");
-    assertThat(SenmlJson.fromJson("x").getRecords().getFirst().getName()).isEqualTo("high");
+    assertThat(SenmlJson.fromJson("x").getFirst().getName()).isEqualTo("high");
   }
 
   @Test

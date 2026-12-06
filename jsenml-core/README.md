@@ -21,8 +21,3 @@ backends are in its test fixtures (`AbstractSenmlJsonCodecTest`).
 
 SenML CBOR (`application/senml+cbor`): `SenmlCborCodec`, its SPI, integer labels (`SenmlCborFormat`) and the
 `SenmlCbor` entry point. Contract tests for backends are in its test fixtures (`AbstractSenmlCborCodecTest`).
-
-## `jsenml-kotlin`
-
-Kotlin DSL (`buildSenmlPack`), `SenmlRecord.copy`, `SenmlExtensions.copy` and conversions from collections and
-sequences. See [Kotlin](../docs/Kotlin.md).

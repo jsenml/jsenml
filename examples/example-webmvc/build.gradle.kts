@@ -14,7 +14,6 @@ kotlin {
 dependencies {
     implementation(project(":jsenml-spring-boot:jsenml-spring-boot-starter"))
     implementation(project(":jsenml-jackson:jsenml-cbor-jackson"))
-    implementation(project(":jsenml-core:jsenml-kotlin"))
 
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)

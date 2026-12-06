@@ -17,7 +17,6 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 - Add Jackson 3 backends - `jsenml-json-jackson` and `jsenml-cbor-jackson`, with Jackson modules.
 - Add Jackson 2 backends - `jsenml-json-jackson2` and `jsenml-cbor-jackson2`, with Jackson modules.
 - Add Gson backend - `jsenml-json-gson`, with `SenmlTypeAdapterFactory`.
-- Add `jsenml-kotlin` with Kotlin DSL for building packs and `copy` functions for records and extensions.
 - Add `jsenml-spring-boot-autoconfigure` with Spring Boot auto-configuration of Jackson mappers and Gson.
 - Add `application/senml+cbor` HTTP message converter for Spring MVC and `RestClient`.
 - Add SenML schemas to `springdoc-openapi` documents.

@@ -5,7 +5,6 @@ import io.github.jsenml.SenmlRecord
 import io.github.jsenml.SenmlViolationException
 import io.github.jsenml.cbor.SenmlCborCodec
 import io.github.jsenml.json.SenmlJsonCodec
-import io.github.jsenml.kotlin.toSenmlPack
 import io.swagger.v3.oas.annotations.Hidden
 import java.net.URI
 import kotlinx.coroutines.sync.Mutex
@@ -105,7 +104,7 @@ class SenmlStore {
     mutex.withLock { records += pack.resolve() }
   }
 
-  suspend fun all(): SenmlPack = mutex.withLock { records.toSenmlPack() }
+  suspend fun all(): SenmlPack = mutex.withLock { SenmlPack.of(records.toList()) }
 
   suspend fun clear() {
     mutex.withLock { records.clear() }

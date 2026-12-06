@@ -65,18 +65,6 @@ try {
 }
 ```
 
-## Kotlin
-
-```kotlin
-val pack = buildSenmlPack {
-    record {
-        name("urn:dev:ow:10e2073a01080063:temp")
-        unit("Cel")
-        value(23.1)
-    }
-}
-```
-
 ## Spring Boot
 
 Add `jsenml-spring-boot-starter` and use packs in controllers:

@@ -2,7 +2,7 @@
 
 SenML ([RFC 8428][rfc8428]) for Java 17+: an immutable, framework-agnostic model of SenML packs and records, with one
 module per representation - JSON and CBOR - and pluggable backends (Jackson 3, Jackson 2, Gson) discovered via
-`java.util.ServiceLoader`. Kotlin DSL and Spring Boot integration included.
+`java.util.ServiceLoader`. Spring Boot integration included.
 
 > These pages live in the [`docs/`][docs-folder] folder of the repository and are published to the wiki on every push
 > to `main`. Edit them there - changes made directly in the wiki are overwritten on the next publish.
@@ -23,7 +23,6 @@ module per representation - JSON and CBOR - and pluggable backends (Jackson 3, J
 
 **Integrations**
 
-- [Kotlin](./Kotlin.md) - DSL, copies and conversions from collections and sequences.
 - [Spring Boot](./Spring-Boot.md) - starter, autoconfiguration, HTTP bodies in Spring MVC and WebFlux, springdoc.
 
 **Contributing**
@@ -37,7 +36,6 @@ module per representation - JSON and CBOR - and pluggable backends (Jackson 3, J
 - **Java:** 17+, JPMS modules, JSpecify nullness annotations
 - **Representations:** `application/senml+json`, `application/senml+cbor`
 - **Backends:** Jackson 3 (`tools.jackson`), Jackson 2 (`com.fasterxml.jackson`), Gson (JSON only)
-- **Kotlin:** DSL for building packs, `copy` for records and extensions
 - **Spring Boot:** 4.x starter (Jackson 3, Gson optional), springdoc-openapi schemas
 - **License:** Apache 2.0
 

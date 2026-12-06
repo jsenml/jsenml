@@ -69,11 +69,6 @@ idea {
                     workingDirectory = rootProject.rootDir.absolutePath
                     packageName = "io.github.jsenml.spring.boot.autoconfigure"
                 }
-                create<JUnit>("JUnit [jsenml-kotlin]") {
-                    moduleName = "jsenml.jsenml-core.jsenml-kotlin.test"
-                    workingDirectory = rootProject.rootDir.absolutePath
-                    packageName = "io.github.jsenml.kotlin"
-                }
                 create<Application>("Run [example-webflux]") {
                     mainClass = "com.example.webflux.WebFluxApplicationKt"
                     moduleName = "jsenml.examples.example-webflux.main"

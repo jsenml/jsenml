@@ -13,7 +13,6 @@ kotlin {
 dependencies {
     implementation(project(":jsenml-jackson:jsenml-json-jackson"))
     implementation(project(":jsenml-jackson:jsenml-cbor-jackson"))
-    implementation(project(":jsenml-core:jsenml-kotlin"))
     implementation(kotlin("stdlib"))
 
     testImplementation(libs.junit.jupiter)

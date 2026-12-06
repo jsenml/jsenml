@@ -22,7 +22,6 @@ rootProject.name = "jsenml"
 include(":jsenml-core:jsenml-api")
 include(":jsenml-core:jsenml-json")
 include(":jsenml-core:jsenml-cbor")
-include(":jsenml-core:jsenml-kotlin")
 include(":jsenml-jackson:jsenml-json-jackson")
 include(":jsenml-jackson:jsenml-cbor-jackson")
 include(":jsenml-jackson2:jsenml-json-jackson2")

@@ -1,11 +1,11 @@
 package com.example.producer
 
 import io.github.jsenml.SenmlPack
+import io.github.jsenml.SenmlRecord
 import io.github.jsenml.cbor.SenmlCbor
 import io.github.jsenml.cbor.SenmlCborCodec
 import io.github.jsenml.json.SenmlJson
 import io.github.jsenml.json.SenmlJsonCodec
-import io.github.jsenml.kotlin.buildSenmlPack
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -51,24 +51,22 @@ fun main(args: Array<String>) {
 }
 
 /** Creates a pack of random temperature, humidity and door state of given device. */
-fun randomPack(device: String, now: Instant, random: Random): SenmlPack = buildSenmlPack {
-  record {
-    baseName(device)
-    baseTime(now.epochSecond)
-    name("temperature")
-    unit("Cel")
-    value(random.nextDouble(18.0, 26.0).roundToTenths())
-  }
-  record {
-    name("humidity")
-    unit("%RH")
-    value(random.nextDouble(30.0, 60.0).roundToTenths())
-  }
-  record {
-    name("door")
-    booleanValue(random.nextBoolean())
-  }
-}
+fun randomPack(device: String, now: Instant, random: Random): SenmlPack =
+    SenmlPack.of(
+        SenmlRecord.builder()
+            .baseName(device)
+            .baseTime(now.epochSecond)
+            .name("temperature")
+            .unit("Cel")
+            .value(random.nextDouble(18.0, 26.0).roundToTenths())
+            .build(),
+        SenmlRecord.builder()
+            .name("humidity")
+            .unit("%RH")
+            .value(random.nextDouble(30.0, 60.0).roundToTenths())
+            .build(),
+        SenmlRecord.builder().name("door").booleanValue(random.nextBoolean()).build(),
+    )
 
 private fun Double.roundToTenths(): Double = (this * 10).roundToInt() / 10.0
 

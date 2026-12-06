@@ -10,7 +10,6 @@ dependencies {
     kover(project(":jsenml-core:jsenml-api"))
     kover(project(":jsenml-core:jsenml-cbor"))
     kover(project(":jsenml-core:jsenml-json"))
-    kover(project(":jsenml-core:jsenml-kotlin"))
     kover(project(":jsenml-gson:jsenml-json-gson"))
     kover(project(":jsenml-jackson:jsenml-cbor-jackson"))
     kover(project(":jsenml-jackson:jsenml-json-jackson"))

@@ -59,8 +59,7 @@ Pick one backend per representation, matching the serialization library your app
   - `jsenml-cbor-jackson` (Jackson 3);
   - `jsenml-cbor-jackson2` (Jackson 2).
 
-Add `jsenml-kotlin` for the Kotlin DSL, or `jsenml-spring-boot-starter` to integrate with Boot's mappers - see
-[Kotlin](./Kotlin.md) and [Spring Boot](./Spring-Boot.md). The full list is in [Modules](./Modules.md).
+Add `jsenml-spring-boot-starter` to integrate with Boot's mappers - see [Spring Boot](./Spring-Boot.md). The full list is in [Modules](./Modules.md).
 
 ## First pack
 

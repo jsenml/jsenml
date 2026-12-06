@@ -3,7 +3,8 @@ package com.example.webmvc
 import io.github.jsenml.cbor.SenmlCborCodec
 import io.github.jsenml.cbor.jackson.JacksonSenmlCborCodec
 import io.github.jsenml.json.SenmlJsonCodec
-import io.github.jsenml.kotlin.buildSenmlPack
+import io.github.jsenml.SenmlPack
+import io.github.jsenml.SenmlRecord
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -24,15 +25,15 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
     val cbor =
         JacksonSenmlCborCodec()
             .encode(
-                buildSenmlPack {
-                  record {
-                    baseName("urn:dev:example:")
-                    baseTime(1700000000)
-                    name("humidity")
-                    unit("%RH")
-                    value(40)
-                  }
-                },
+                SenmlPack.of(
+                  SenmlRecord.builder()
+                      .baseName("urn:dev:example:")
+                      .baseTime(1700000000)
+                      .name("humidity")
+                      .unit("%RH")
+                      .value(40)
+                      .build(),
+                ),
             )
 
     post(
@@ -64,13 +65,13 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
   @Test
   fun `given stored pack when getting it as cbor then returns its records`() {
     post(SenmlJsonCodec.MEDIA_TYPE, """[{"n":"urn:dev:example:temp","t":1700000000,"v":21.5}]""")
-    val expected = buildSenmlPack {
-      record {
-        name("urn:dev:example:temp")
-        time(1700000000)
-        value(21.5)
-      }
-    }
+    val expected = SenmlPack.of(
+      SenmlRecord.builder()
+          .name("urn:dev:example:temp")
+          .time(1700000000)
+          .value(21.5)
+          .build(),
+    )
 
     assertThat(JacksonSenmlCborCodec().decode(get(SenmlCborCodec.MEDIA_TYPE))).isEqualTo(expected)
   }

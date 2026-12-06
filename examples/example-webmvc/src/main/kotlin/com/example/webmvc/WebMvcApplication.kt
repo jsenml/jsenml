@@ -5,7 +5,6 @@ import io.github.jsenml.SenmlRecord
 import io.github.jsenml.SenmlViolationException
 import io.github.jsenml.cbor.SenmlCborCodec
 import io.github.jsenml.json.SenmlJsonCodec
-import io.github.jsenml.kotlin.toSenmlPack
 import io.swagger.v3.oas.annotations.Hidden
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -43,7 +42,7 @@ class SenmlStore {
   }
 
   @Synchronized //
-  fun all(): SenmlPack = records.toSenmlPack()
+  fun all(): SenmlPack = SenmlPack.of(records.toList())
 
   @Synchronized //
   fun clear() = records.clear()
