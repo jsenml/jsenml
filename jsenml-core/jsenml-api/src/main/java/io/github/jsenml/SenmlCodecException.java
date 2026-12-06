@@ -22,8 +22,7 @@ import org.jspecify.annotations.Nullable;
 /** Thrown when a {@link SenmlPack} cannot be encoded or decoded by a SenML codec. */
 public class SenmlCodecException extends SenmlException {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   /** Creates a new exception with no detail message and no cause. */
   public SenmlCodecException() {

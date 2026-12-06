@@ -22,8 +22,7 @@ import org.jspecify.annotations.Nullable;
 /** Base class of all exceptions thrown during SenML operations. */
 public class SenmlException extends RuntimeException {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   /** Creates a new exception with no detail message and no cause. */
   public SenmlException() {

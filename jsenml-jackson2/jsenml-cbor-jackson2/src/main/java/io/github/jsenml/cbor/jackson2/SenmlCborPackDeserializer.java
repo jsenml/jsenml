@@ -21,7 +21,6 @@ import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import io.github.jsenml.SenmlPack;
-import io.github.jsenml.SenmlPackBuilder;
 import java.io.IOException;
 import java.io.Serial;
 
@@ -51,7 +50,7 @@ final class SenmlCborPackDeserializer extends StdDeserializer<SenmlPack> {
       return ctxt.reportInputMismatch(
           this, "SenML pack must be a CBOR array, got %s", p.currentToken());
     }
-    SenmlPackBuilder builder = SenmlPack.builder();
+    SenmlPack.Builder builder = SenmlPack.builder();
     while (p.nextToken() != JsonToken.END_ARRAY) {
       builder.add(recordDeserializer.deserialize(p, ctxt));
     }

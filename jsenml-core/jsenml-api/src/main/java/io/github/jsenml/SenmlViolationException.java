@@ -30,8 +30,7 @@ import java.util.stream.Collectors;
  */
 public class SenmlViolationException extends SenmlException {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   /** Violations found, in pack order. */
   private final List<SenmlViolation> violations;

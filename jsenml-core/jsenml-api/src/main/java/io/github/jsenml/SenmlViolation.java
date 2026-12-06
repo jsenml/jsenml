@@ -28,13 +28,15 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SenmlViolation implements Serializable {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
+  /** Index of the offending record in the pack. */
   private final int recordIndex;
+
+  /** Human-readable reason. */
   private final String reason;
 
-  SenmlViolation(int recordIndex, String reason) {
+  private SenmlViolation(int recordIndex, String reason) {
     this.recordIndex = recordIndex;
     this.reason = Objects.requireNonNull(reason, "reason");
   }

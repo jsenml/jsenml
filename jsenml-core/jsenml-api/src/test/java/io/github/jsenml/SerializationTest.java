@@ -100,9 +100,9 @@ class SerializationTest {
 
   @Test
   void givenBuilders_whenSerializingAndDeserializing_thenBuildEqualObjects() throws Exception {
-    SenmlRecordBuilder recordBuilder = RECORD.toBuilder();
-    SenmlPackBuilder packBuilder = SenmlPack.builder().addAll(PACK);
-    SenmlExtensionsBuilder extensionsBuilder = RECORD.getExtensions().toBuilder();
+    SenmlRecord.Builder recordBuilder = RECORD.toBuilder();
+    SenmlPack.Builder packBuilder = SenmlPack.builder().addAll(PACK);
+    SenmlExtensions.Builder extensionsBuilder = RECORD.getExtensions().toBuilder();
 
     assertThat(roundTrip(recordBuilder).build()).isEqualTo(RECORD);
     assertThat(roundTrip(packBuilder).build()).isEqualTo(PACK);
@@ -111,7 +111,7 @@ class SerializationTest {
 
   @Test
   void givenDeserializedBuilder_whenModifying_thenOriginalIsUnchanged() throws Exception {
-    SenmlRecordBuilder original = SenmlRecord.builder().name("a").value(1);
+    SenmlRecord.Builder original = SenmlRecord.builder().name("a").value(1);
 
     roundTrip(original).value(2);
 

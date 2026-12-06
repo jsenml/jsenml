@@ -192,11 +192,11 @@ class SenmlRecordTest {
 
   @Test
   void givenBuilder_whenToString_thenListsCurrentStateLikeRecord() {
-    SenmlRecordBuilder builder =
+    SenmlRecord.Builder builder =
         SenmlRecord.builder().name("a").unit("Cel").value(23.1).extension("foo", "bar");
 
-    assertThat(builder).hasToString("SenmlRecordBuilder[n=a, u=Cel, v=23.1, foo=bar]");
-    assertThat(SenmlRecord.builder()).hasToString("SenmlRecordBuilder[]");
+    assertThat(builder).hasToString("SenmlRecord.Builder[n=a, u=Cel, v=23.1, foo=bar]");
+    assertThat(SenmlRecord.builder()).hasToString("SenmlRecord.Builder[]");
   }
 
   @Test

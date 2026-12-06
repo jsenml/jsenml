@@ -38,19 +38,19 @@ import org.jspecify.annotations.Nullable;
  * labels (see {@link #isValidName(String)}). Names ending with {@code _} denote extensions that are
  * mandatory to understand; names starting with {@code b} denote base extensions.
  *
- * <p>Use {@link SenmlRecordBuilder#extension(String, String)} and its overloads, or {@link
+ * <p>Use {@link SenmlRecord.Builder#extension(String, String)} and its overloads, or {@link
  * #builder()}, to create instances.
  */
 public final class SenmlExtensions implements Serializable {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   private static final SenmlExtensions EMPTY = new SenmlExtensions(Collections.emptyMap());
 
+  /** Extension values by name, in insertion order. */
   private final Map<String, Object> values;
 
-  SenmlExtensions(Map<String, Object> values) {
+  private SenmlExtensions(Map<String, Object> values) {
     this.values = values;
   }
 
@@ -68,8 +68,8 @@ public final class SenmlExtensions implements Serializable {
    *
    * @return new builder
    */
-  public static SenmlExtensionsBuilder builder() {
-    return new SenmlExtensionsBuilder();
+  public static SenmlExtensions.Builder builder() {
+    return new SenmlExtensions.Builder();
   }
 
   /**
@@ -88,8 +88,8 @@ public final class SenmlExtensions implements Serializable {
    *
    * @return new builder
    */
-  public SenmlExtensionsBuilder toBuilder() {
-    return new SenmlExtensionsBuilder(values);
+  public SenmlExtensions.Builder toBuilder() {
+    return new SenmlExtensions.Builder(values);
   }
 
   /**
@@ -262,5 +262,115 @@ public final class SenmlExtensions implements Serializable {
     return value instanceof byte[] bytes
         ? SenmlTextFormat.formatBytes(bytes)
         : String.valueOf(value);
+  }
+
+  /**
+   * Mutable builder of {@link SenmlExtensions} instances. Not thread-safe.
+   *
+   * <p>Numeric values accept any {@link Number}, converted to {@code double} as described in {@link
+   * SenmlRecord.Builder}.
+   */
+  public static final class Builder implements Serializable {
+
+    @Serial private static final long serialVersionUID = 1L;
+
+    /** Extension values set so far, by name, in insertion order. */
+    private final Map<String, Object> values;
+
+    private Builder() {
+      this.values = new LinkedHashMap<>();
+    }
+
+    private Builder(Map<String, Object> values) {
+      this.values = new LinkedHashMap<>(values);
+    }
+
+    /**
+     * Sets a string extension, replacing any previous value of given name.
+     *
+     * @param name extension name, see {@link SenmlExtensions#isValidName(String)}
+     * @param value value
+     * @return this builder
+     * @throws IllegalArgumentException if the name is not a valid extension name
+     */
+    public Builder put(String name, String value) {
+      return set(name, Objects.requireNonNull(value, "value"));
+    }
+
+    /**
+     * Sets a numeric extension, replacing any previous value of given name.
+     *
+     * @param name extension name, see {@link SenmlExtensions#isValidName(String)}
+     * @param value finite value
+     * @return this builder
+     * @throws IllegalArgumentException if the name is not a valid extension name or the value is
+     *     not finite
+     */
+    public Builder put(String name, Number value) {
+      double number = SenmlRecord.Builder.toDouble(Objects.requireNonNull(value, "value"));
+      if (!Double.isFinite(number)) {
+        throw new IllegalArgumentException("Extension '" + name + "' must be finite, got " + value);
+      }
+      return set(name, number);
+    }
+
+    /**
+     * Sets a boolean extension, replacing any previous value of given name.
+     *
+     * @param name extension name, see {@link SenmlExtensions#isValidName(String)}
+     * @param value value
+     * @return this builder
+     * @throws IllegalArgumentException if the name is not a valid extension name
+     */
+    public Builder put(String name, boolean value) {
+      return set(name, value);
+    }
+
+    /**
+     * Sets an octets extension, replacing any previous value of given name. The array is copied.
+     *
+     * @param name extension name, see {@link SenmlExtensions#isValidName(String)}
+     * @param value value
+     * @return this builder
+     * @throws IllegalArgumentException if the name is not a valid extension name
+     */
+    public Builder put(String name, byte[] value) {
+      return set(name, Objects.requireNonNull(value, "value").clone());
+    }
+
+    /**
+     * Removes extension of given name, if present.
+     *
+     * @param name extension name
+     * @return this builder
+     */
+    public Builder remove(String name) {
+      values.remove(name);
+      return this;
+    }
+
+    /**
+     * Creates an immutable {@link SenmlExtensions} from the current state of this builder.
+     *
+     * @return new extensions
+     */
+    public SenmlExtensions build() {
+      return values.isEmpty()
+          ? SenmlExtensions.empty()
+          : new SenmlExtensions(Collections.unmodifiableMap(new LinkedHashMap<>(values)));
+    }
+
+    @Override
+    public String toString() {
+      return build().toString("SenmlExtensions.Builder");
+    }
+
+    private Builder set(String name, Object value) {
+      if (!SenmlExtensions.isValidName(name)) {
+        throw new IllegalArgumentException("'" + name + "' is not a valid SenML extension name");
+      }
+      values.put(name, value);
+      return this;
+    }
   }
 }

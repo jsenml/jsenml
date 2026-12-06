@@ -534,7 +534,7 @@ class SenmlPackTest {
     throw new AssertionError("Expected SenmlViolationException");
   }
 
-  private static SenmlRecordBuilder resolved(String name, double time) {
+  private static SenmlRecord.Builder resolved(String name, double time) {
     return SenmlRecord.builder().name(name).time(time);
   }
 
@@ -622,11 +622,11 @@ class SenmlPackTest {
 
   @Test
   void givenBuilder_whenToString_thenListsRecordsAddedSoFar() {
-    SenmlPackBuilder builder = SenmlPack.builder().add(A).add(B);
+    SenmlPack.Builder builder = SenmlPack.builder().add(A).add(B);
 
     assertThat(builder)
-        .hasToString("SenmlPackBuilder[SenmlRecord[n=a, v=1.0], SenmlRecord[n=b, v=2.0]]");
-    assertThat(SenmlPack.builder()).hasToString("SenmlPackBuilder[]");
+        .hasToString("SenmlPack.Builder[SenmlRecord[n=a, v=1.0], SenmlRecord[n=b, v=2.0]]");
+    assertThat(SenmlPack.builder()).hasToString("SenmlPack.Builder[]");
   }
 
   @Test
@@ -835,7 +835,7 @@ class SenmlPackTest {
   }
 
   static Stream<SenmlRecord> recordsNotInResolvedForm() {
-    SenmlRecordBuilder resolved = SenmlRecord.builder().name("a").value(1).time(1.7e9);
+    SenmlRecord.Builder resolved = SenmlRecord.builder().name("a").value(1).time(1.7e9);
     return Stream.of(
         resolved.build().toBuilder().time(null).build(),
         resolved.build().toBuilder().time(60).build(),

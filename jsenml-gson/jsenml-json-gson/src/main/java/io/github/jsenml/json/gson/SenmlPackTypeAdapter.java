@@ -22,7 +22,6 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import io.github.jsenml.SenmlPack;
-import io.github.jsenml.SenmlPackBuilder;
 import io.github.jsenml.SenmlRecord;
 import java.io.IOException;
 
@@ -63,7 +62,7 @@ final class SenmlPackTypeAdapter extends TypeAdapter<SenmlPack> {
       throw new JsonParseException(
           "SenML pack must be a JSON array, got " + in.peek() + " at " + in.getPath());
     }
-    SenmlPackBuilder builder = SenmlPack.builder();
+    SenmlPack.Builder builder = SenmlPack.builder();
     in.beginArray();
     while (in.hasNext()) {
       builder.add(recordAdapter.read(in));

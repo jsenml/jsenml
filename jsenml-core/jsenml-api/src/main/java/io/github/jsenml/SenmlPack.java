@@ -45,19 +45,19 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SenmlPack implements Iterable<SenmlRecord>, Serializable {
 
-  @Serial //
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   private static final SenmlPack EMPTY = new SenmlPack(List.of());
 
   /** Stateless, so shared: each collection gets its own builder from the supplier. */
   private static final Collector<SenmlRecord, ?, SenmlPack> COLLECTOR =
       Collector.of(
-          SenmlPackBuilder::new,
-          SenmlPackBuilder::add,
-          SenmlPackBuilder::merge,
-          SenmlPackBuilder::build);
+          SenmlPack.Builder::new,
+          SenmlPack.Builder::add,
+          SenmlPack.Builder::merge,
+          SenmlPack.Builder::build);
 
+  /** Records of this pack, in order. */
   private final List<SenmlRecord> records;
 
   private static final byte UNKNOWN = 0;
@@ -71,11 +71,11 @@ public final class SenmlPack implements Iterable<SenmlRecord>, Serializable {
    */
   private transient byte resolvedState;
 
-  SenmlPack(List<SenmlRecord> records) {
+  private SenmlPack(List<SenmlRecord> records) {
     this(records, UNKNOWN);
   }
 
-  SenmlPack(List<SenmlRecord> records, byte resolvedState) {
+  private SenmlPack(List<SenmlRecord> records, byte resolvedState) {
     this.records = records;
     this.resolvedState = resolvedState;
   }
@@ -145,8 +145,8 @@ public final class SenmlPack implements Iterable<SenmlRecord>, Serializable {
    *
    * @return new builder
    */
-  public static SenmlPackBuilder builder() {
-    return new SenmlPackBuilder();
+  public static SenmlPack.Builder builder() {
+    return new SenmlPack.Builder();
   }
 
   /**
@@ -442,5 +442,63 @@ public final class SenmlPack implements Iterable<SenmlRecord>, Serializable {
   @Override
   public String toString() {
     return "SenmlPack" + records;
+  }
+
+  /** Mutable builder of {@link SenmlPack} instances. Not thread-safe. */
+  public static final class Builder implements Serializable {
+
+    @Serial private static final long serialVersionUID = 1L;
+
+    /** Records added so far, in order. */
+    private final List<SenmlRecord> records = new ArrayList<>();
+
+    private Builder() {}
+
+    /**
+     * Appends a record.
+     *
+     * @param record record to append
+     * @return this builder
+     */
+    public Builder add(SenmlRecord record) {
+      records.add(Objects.requireNonNull(record, "record"));
+      return this;
+    }
+
+    /**
+     * Appends all given records, in iteration order.
+     *
+     * @param records records to append
+     * @return this builder
+     */
+    public Builder addAll(Iterable<SenmlRecord> records) {
+      records.forEach(this.records::add);
+      return this;
+    }
+
+    /**
+     * Appends records of given builder, which were already validated when added to it.
+     *
+     * @param other builder to append records of
+     * @return this builder
+     */
+    Builder merge(Builder other) {
+      records.addAll(other.records);
+      return this;
+    }
+
+    /**
+     * Creates an immutable {@link SenmlPack} from the current state of this builder.
+     *
+     * @return new pack
+     */
+    public SenmlPack build() {
+      return SenmlPack.of(records);
+    }
+
+    @Override
+    public String toString() {
+      return "SenmlPack.Builder" + records;
+    }
   }
 }

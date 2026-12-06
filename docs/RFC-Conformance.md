@@ -48,7 +48,7 @@ The RFC can be read differently here, or leaves the behavior open.
 - **Empty packs** (Section 11). The informative CDDL requires at least one record, but empty packs are decoded, encoded
   (`[]`, `80`) and resolved.
 - **Padded Data Value** (Section 5). Padding must be omitted and is never written, but `vd` with padding is decoded. The
-  same goes for `SenmlRecordBuilder.dataValue(String)`.
+  same goes for `SenmlRecord.Builder.dataValue(String)`.
 - **Upper case exponent in JSON** (Section 5). `1E5` is decoded, only a lower case `e` is written.
 - **Label `b`** (Section 11). The CDDL requires base labels to be longer, but it is a valid extension name.
 - **Non-UTF-8 JSON with Jackson** (Section 5). `decode(byte[])` of the Jackson backends detects the encoding and accepts

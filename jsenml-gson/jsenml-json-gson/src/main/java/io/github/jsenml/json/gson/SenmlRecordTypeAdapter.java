@@ -40,7 +40,6 @@ import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import io.github.jsenml.SenmlExtensions;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.SenmlRecordBuilder;
 import io.github.jsenml.SenmlTextFormat;
 import java.io.IOException;
 import java.util.HashSet;
@@ -137,7 +136,7 @@ final class SenmlRecordTypeAdapter extends TypeAdapter<SenmlRecord> {
 
   private SenmlRecord readRecord(JsonReader in) throws IOException {
     expect(in, JsonToken.BEGIN_OBJECT, "SenML record must be a JSON object");
-    SenmlRecordBuilder builder = SenmlRecord.builder();
+    SenmlRecord.Builder builder = SenmlRecord.builder();
     Set<String> seen = new HashSet<>();
     in.beginObject();
     while (in.hasNext()) {
@@ -194,7 +193,7 @@ final class SenmlRecordTypeAdapter extends TypeAdapter<SenmlRecord> {
     return in.nextBoolean();
   }
 
-  private void readExtension(JsonReader in, String label, SenmlRecordBuilder builder)
+  private void readExtension(JsonReader in, String label, SenmlRecord.Builder builder)
       throws IOException {
     JsonToken token = in.peek();
     if (SenmlExtensions.isValidName(label)) {

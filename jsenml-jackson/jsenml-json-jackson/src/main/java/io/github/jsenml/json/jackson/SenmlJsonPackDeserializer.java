@@ -17,7 +17,6 @@
 package io.github.jsenml.json.jackson;
 
 import io.github.jsenml.SenmlPack;
-import io.github.jsenml.SenmlPackBuilder;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
@@ -46,7 +45,7 @@ final class SenmlJsonPackDeserializer extends StdDeserializer<SenmlPack> {
       return ctxt.reportInputMismatch(
           this, "SenML pack must be a JSON array, got %s", p.currentToken());
     }
-    SenmlPackBuilder builder = SenmlPack.builder();
+    SenmlPack.Builder builder = SenmlPack.builder();
     while (p.nextToken() != JsonToken.END_ARRAY) {
       builder.add(recordDeserializer.deserialize(p, ctxt));
     }

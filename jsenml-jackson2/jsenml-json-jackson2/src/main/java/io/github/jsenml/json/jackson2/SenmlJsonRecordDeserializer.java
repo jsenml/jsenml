@@ -38,7 +38,6 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import io.github.jsenml.SenmlExtensions;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.SenmlRecordBuilder;
 import io.github.jsenml.SenmlTextFormat;
 import java.io.IOException;
 import java.io.Serial;
@@ -79,7 +78,7 @@ final class SenmlJsonRecordDeserializer extends StdDeserializer<SenmlRecord> {
       return ctxt.reportInputMismatch(
           this, "SenML record must be a JSON object, got %s", p.currentToken());
     }
-    SenmlRecordBuilder builder = SenmlRecord.builder();
+    SenmlRecord.Builder builder = SenmlRecord.builder();
     for (String label = p.nextFieldName(); label != null; label = p.nextFieldName()) {
       p.nextToken();
       switch (label) {
@@ -137,7 +136,7 @@ final class SenmlJsonRecordDeserializer extends StdDeserializer<SenmlRecord> {
   }
 
   private void readExtension(
-      JsonParser p, DeserializationContext ctxt, String label, SenmlRecordBuilder builder)
+      JsonParser p, DeserializationContext ctxt, String label, SenmlRecord.Builder builder)
       throws IOException {
     JsonToken token = p.currentToken();
     if (SenmlExtensions.isValidName(label)) {

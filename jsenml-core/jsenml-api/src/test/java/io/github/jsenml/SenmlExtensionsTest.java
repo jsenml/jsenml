@@ -155,11 +155,11 @@ class SenmlExtensionsTest {
 
   @Test
   void givenBuilder_whenToString_thenListsCurrentStateLikeExtensions() {
-    SenmlExtensionsBuilder builder =
+    SenmlExtensions.Builder builder =
         SenmlExtensions.builder().put("foo", "bar").put("raw", new byte[] {1, 2, 3});
 
-    assertThat(builder).hasToString("SenmlExtensionsBuilder[foo=bar, raw=AQID]");
-    assertThat(SenmlExtensions.builder()).hasToString("SenmlExtensionsBuilder[]");
+    assertThat(builder).hasToString("SenmlExtensions.Builder[foo=bar, raw=AQID]");
+    assertThat(SenmlExtensions.builder()).hasToString("SenmlExtensions.Builder[]");
   }
 
   @Test
