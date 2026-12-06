@@ -18,7 +18,6 @@ package io.github.jsenml.json;
 
 import io.github.jsenml.SenmlException;
 import io.github.jsenml.SenmlPack;
-import io.github.jsenml.internal.CodecRegistry;
 import io.github.jsenml.json.spi.SenmlJsonCodecProvider;
 import java.util.List;
 import java.util.ServiceLoader;
@@ -48,8 +47,8 @@ import java.util.ServiceLoader;
  */
 public final class SenmlJson {
 
-  private static final CodecRegistry<SenmlJsonCodecProvider, SenmlJsonCodec> JSON =
-      new CodecRegistry<>(
+  private static final CodecRegistry JSON =
+      new CodecRegistry(
           SenmlJsonCodecProvider.class,
           classLoader -> ServiceLoader.load(SenmlJsonCodecProvider.class, classLoader),
           SenmlJson.class.getClassLoader(),

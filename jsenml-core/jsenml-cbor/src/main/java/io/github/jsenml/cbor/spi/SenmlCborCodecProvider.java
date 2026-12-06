@@ -16,7 +16,6 @@
 
 package io.github.jsenml.cbor.spi;
 
-import io.github.jsenml.SenmlCodecProvider;
 import io.github.jsenml.cbor.SenmlCborCodec;
 
 /**
@@ -31,7 +30,7 @@ import io.github.jsenml.cbor.SenmlCborCodec;
  *
  * @see io.github.jsenml.cbor.SenmlCbor
  */
-public interface SenmlCborCodecProvider extends SenmlCodecProvider<SenmlCborCodec> {
+public interface SenmlCborCodecProvider {
 
   /**
    * Returns unique, stable name of this backend (e.g. {@code "jackson"}), used to select it
@@ -39,14 +38,22 @@ public interface SenmlCborCodecProvider extends SenmlCodecProvider<SenmlCborCode
    *
    * @return backend name
    */
-  @Override
   String name();
+
+  /**
+   * Returns priority of this backend. When multiple backends are available, the one with highest
+   * priority becomes the default. Ties are broken by {@link #name()}.
+   *
+   * @return backend priority
+   */
+  default int getPriority() {
+    return 0;
+  }
 
   /**
    * Creates a new CBOR codec instance backed by this provider.
    *
    * @return new codec
    */
-  @Override
   SenmlCborCodec create();
 }

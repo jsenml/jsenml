@@ -11,7 +11,7 @@ Implement the provider SPI of the representation:
 - `io.github.jsenml.json.spi.SenmlJsonCodecProvider` - creates `SenmlJsonCodec`s;
 - `io.github.jsenml.cbor.spi.SenmlCborCodecProvider` - creates `SenmlCborCodec`s.
 
-All of them extend `io.github.jsenml.SenmlCodecProvider`:
+Both declare:
 
 - `name()` - a unique, stable name used to select the backend, e.g. `"jackson"`;
 - `getPriority()` - the backend with the highest priority is the default, ties broken by name; 0 by default. Existing

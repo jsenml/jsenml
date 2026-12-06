@@ -16,7 +16,6 @@
 
 package io.github.jsenml.json.spi;
 
-import io.github.jsenml.SenmlCodecProvider;
 import io.github.jsenml.json.SenmlJsonCodec;
 
 /**
@@ -31,7 +30,7 @@ import io.github.jsenml.json.SenmlJsonCodec;
  *
  * @see io.github.jsenml.json.SenmlJson
  */
-public interface SenmlJsonCodecProvider extends SenmlCodecProvider<SenmlJsonCodec> {
+public interface SenmlJsonCodecProvider {
 
   /**
    * Returns unique, stable name of this backend (e.g. {@code "jackson"}), used to select it
@@ -39,14 +38,22 @@ public interface SenmlJsonCodecProvider extends SenmlCodecProvider<SenmlJsonCode
    *
    * @return backend name
    */
-  @Override
   String name();
+
+  /**
+   * Returns priority of this backend. When multiple backends are available, the one with highest
+   * priority becomes the default. Ties are broken by {@link #name()}.
+   *
+   * @return backend priority
+   */
+  default int getPriority() {
+    return 0;
+  }
 
   /**
    * Creates a new JSON codec instance backed by this provider.
    *
    * @return new codec
    */
-  @Override
   SenmlJsonCodec create();
 }

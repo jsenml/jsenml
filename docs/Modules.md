@@ -10,7 +10,7 @@ yourself.
 
 - `jsenml-api` (`io.github.jsenml`) - the model: `SenmlPack`, `SenmlRecord`, `SenmlExtensions` with their builders,
   resolution (`SenmlPack.resolve`) and violations (`SenmlViolation`, `SenmlViolationException`), text labels and number
-  formatting (`SenmlTextFormat`) and the base backend SPI (`SenmlCodecProvider`). Depends on JSpecify only.
+  formatting (`SenmlTextFormat`). Depends on JSpecify only.
 - `jsenml-json` (`io.github.jsenml.json`) - SenML JSON: `SenmlJsonCodec`, its SPI (`SenmlJsonCodecProvider`) and the
   `SenmlJson` entry point.
 - `jsenml-cbor` (`io.github.jsenml.cbor`) - SenML CBOR: `SenmlCborCodec`, its SPI, integer labels (`SenmlCborFormat`)

@@ -9,7 +9,7 @@ cannot be used, as its entry point does not compile.
 ## `jsenml-api`
 
 The model: `SenmlPack`, `SenmlRecord` and `SenmlExtensions` with their builders, resolution (`SenmlPack.resolve`) and
-violations, text labels and number formatting (`SenmlTextFormat`) and the base backend SPI (`SenmlCodecProvider`).
+violations, text labels and number formatting (`SenmlTextFormat`).
 See [Model](../docs/Model.md), [Extensions](../docs/Extensions.md) and [Resolution](../docs/Resolution.md).
 
 ## `jsenml-json`

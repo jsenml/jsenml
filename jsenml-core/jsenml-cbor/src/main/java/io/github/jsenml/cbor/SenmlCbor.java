@@ -19,7 +19,6 @@ package io.github.jsenml.cbor;
 import io.github.jsenml.SenmlException;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.cbor.spi.SenmlCborCodecProvider;
-import io.github.jsenml.internal.CodecRegistry;
 import java.util.List;
 import java.util.ServiceLoader;
 
@@ -36,8 +35,8 @@ import java.util.ServiceLoader;
  */
 public final class SenmlCbor {
 
-  private static final CodecRegistry<SenmlCborCodecProvider, SenmlCborCodec> CBOR =
-      new CodecRegistry<>(
+  private static final CodecRegistry CBOR =
+      new CodecRegistry(
           SenmlCborCodecProvider.class,
           classLoader -> ServiceLoader.load(SenmlCborCodecProvider.class, classLoader),
           SenmlCbor.class.getClassLoader(),
@@ -96,6 +95,19 @@ public final class SenmlCbor {
    */
   static List<SenmlCborCodecProvider> getCborCodecProviders() {
     return CBOR.getProviders();
+  }
+
+  /**
+   * Discovers CBOR codec providers visible to given class loader, bypassing the cache used by
+   * {@link #cborCodec()}. Providers with duplicate names are dropped in favour of the one with
+   * higher priority.
+   *
+   * @param classLoader class loader to discover providers with
+   * @return unmodifiable list of providers, ordered from highest to lowest priority
+   * @throws SenmlException if provider discovery fails
+   */
+  static List<SenmlCborCodecProvider> loadCborCodecProviders(ClassLoader classLoader) {
+    return CBOR.loadProviders(classLoader);
   }
 
   private SenmlCbor() {}

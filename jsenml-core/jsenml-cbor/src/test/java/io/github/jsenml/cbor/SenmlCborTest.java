@@ -23,6 +23,8 @@ import static org.assertj.core.api.Assertions.tuple;
 import io.github.jsenml.SenmlException;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.cbor.spi.SenmlCborCodecProvider;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
@@ -57,5 +59,13 @@ class SenmlCborTest {
         .isInstanceOf(SenmlException.class)
         .hasMessageContaining(SenmlCborCodecProvider.class.getName())
         .hasMessageContaining("[cbor-high, cbor-low]");
+  }
+
+  @Test
+  void givenClassLoaderWithoutProviders_whenLoadingProviders_thenReturnsEmptyList()
+      throws Exception {
+    try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
+      assertThat(SenmlCbor.loadCborCodecProviders(empty)).isEmpty();
+    }
   }
 }

@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-package io.github.jsenml.internal;
+package io.github.jsenml.cbor;
 
-import io.github.jsenml.SenmlCodecProvider;
 import io.github.jsenml.SenmlException;
+import io.github.jsenml.cbor.spi.SenmlCborCodecProvider;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -38,20 +38,17 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Providers are loaded through a function supplied by the entry point, so that {@link
  * ServiceLoader} is called from the module declaring {@code uses} of the provider type.
- *
- * @param <P> provider SPI type
- * @param <C> codec type created by providers
  */
-public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
+final class CodecRegistry {
 
-  private final Class<P> providerType;
-  private final Function<ClassLoader, ServiceLoader<P>> serviceLoader;
+  private final Class<SenmlCborCodecProvider> providerType;
+  private final Function<ClassLoader, ServiceLoader<SenmlCborCodecProvider>> serviceLoader;
   private final ClassLoader classLoader;
   private final String backendHint;
 
-  private volatile @Nullable Map<String, P> providers;
+  private volatile @Nullable Map<String, SenmlCborCodecProvider> providers;
 
-  private final ConcurrentMap<String, C> codecs = new ConcurrentHashMap<>();
+  private final ConcurrentMap<String, SenmlCborCodec> codecs = new ConcurrentHashMap<>();
 
   /**
    * Creates a registry, discovering providers lazily on first use.
@@ -62,9 +59,9 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @param backendHint backend modules to suggest when no provider is found, e.g. {@code
    *     "jsenml-cbor-jackson"}
    */
-  public CodecRegistry(
-      Class<P> providerType,
-      Function<ClassLoader, ServiceLoader<P>> serviceLoader,
+  CodecRegistry(
+      Class<SenmlCborCodecProvider> providerType,
+      Function<ClassLoader, ServiceLoader<SenmlCborCodecProvider>> serviceLoader,
       ClassLoader classLoader,
       String backendHint) {
     this.providerType = providerType;
@@ -79,8 +76,8 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @return default codec
    * @throws SenmlException if no provider is available
    */
-  public C codec() {
-    Map<String, P> available = providers();
+  public SenmlCborCodec codec() {
+    Map<String, SenmlCborCodecProvider> available = providers();
     if (available.isEmpty()) {
       throw new SenmlException(
           "No "
@@ -98,9 +95,9 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @return codec of given provider
    * @throws SenmlException if no provider with given name is available
    */
-  public C codec(String name) {
-    Map<String, P> available = providers();
-    P provider = available.get(name);
+  public SenmlCborCodec codec(String name) {
+    Map<String, SenmlCborCodecProvider> available = providers();
+    SenmlCborCodecProvider provider = available.get(name);
     if (provider == null) {
       throw new SenmlException(
           "No "
@@ -119,7 +116,7 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @return unmodifiable list of providers
    * @throws SenmlException if provider discovery fails
    */
-  public List<P> getProviders() {
+  public List<SenmlCborCodecProvider> getProviders() {
     return List.copyOf(providers().values());
   }
 
@@ -131,12 +128,12 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
    * @return unmodifiable list of providers, ordered from highest to lowest priority
    * @throws SenmlException if provider discovery fails
    */
-  public List<P> loadProviders(ClassLoader classLoader) {
+  public List<SenmlCborCodecProvider> loadProviders(ClassLoader classLoader) {
     return List.copyOf(load(classLoader).values());
   }
 
-  private Map<String, P> providers() {
-    Map<String, P> result = providers;
+  private Map<String, SenmlCborCodecProvider> providers() {
+    Map<String, SenmlCborCodecProvider> result = providers;
     if (result == null) {
       synchronized (this) {
         result = providers;
@@ -149,22 +146,22 @@ public final class CodecRegistry<P extends SenmlCodecProvider<C>, C> {
     return result;
   }
 
-  private Map<String, P> load(ClassLoader classLoader) {
-    List<P> found = new ArrayList<>();
+  private Map<String, SenmlCborCodecProvider> load(ClassLoader classLoader) {
+    List<SenmlCborCodecProvider> found = new ArrayList<>();
     try {
-      for (P provider : serviceLoader.apply(classLoader)) {
+      for (SenmlCborCodecProvider provider : serviceLoader.apply(classLoader)) {
         found.add(provider);
       }
     } catch (ServiceConfigurationError e) {
       throw new SenmlException("Failed to load " + providerType.getName(), e);
     }
     found.sort(
-        Comparator.comparingInt((P provider) -> provider.getPriority())
+        Comparator.comparingInt(SenmlCborCodecProvider::getPriority)
             .reversed()
-            .thenComparing(SenmlCodecProvider::name));
+            .thenComparing(SenmlCborCodecProvider::name));
 
-    Map<String, P> byName = new LinkedHashMap<>();
-    for (P provider : found) {
+    Map<String, SenmlCborCodecProvider> byName = new LinkedHashMap<>();
+    for (SenmlCborCodecProvider provider : found) {
       byName.putIfAbsent(provider.name(), provider);
     }
     return Collections.unmodifiableMap(byName);
