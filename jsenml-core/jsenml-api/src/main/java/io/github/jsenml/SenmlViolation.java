@@ -16,12 +16,28 @@
 
 package io.github.jsenml;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Objects;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Immutable description of a single SenML rule broken by a record within a {@link SenmlPack}.
  *
  * @see SenmlViolationException#getViolations()
  */
-public sealed interface SenmlViolation permits DefaultSenmlViolation {
+public final class SenmlViolation implements Serializable {
+
+  @Serial //
+  private static final long serialVersionUID = 1L;
+
+  private final int recordIndex;
+  private final String reason;
+
+  SenmlViolation(int recordIndex, String reason) {
+    this.recordIndex = recordIndex;
+    this.reason = Objects.requireNonNull(reason, "reason");
+  }
 
   /**
    * Creates a violation.
@@ -30,8 +46,8 @@ public sealed interface SenmlViolation permits DefaultSenmlViolation {
    * @param reason human-readable description of the rule the record breaks
    * @return new violation
    */
-  static SenmlViolation from(int recordIndex, String reason) {
-    return new DefaultSenmlViolation(recordIndex, reason);
+  public static SenmlViolation from(int recordIndex, String reason) {
+    return new SenmlViolation(recordIndex, reason);
   }
 
   /**
@@ -39,7 +55,9 @@ public sealed interface SenmlViolation permits DefaultSenmlViolation {
    *
    * @return record index
    */
-  int getRecordIndex();
+  public int getRecordIndex() {
+    return recordIndex;
+  }
 
   /**
    * Returns human-readable description of the rule the record breaks, e.g. {@code "neither value
@@ -47,5 +65,28 @@ public sealed interface SenmlViolation permits DefaultSenmlViolation {
    *
    * @return violation reason
    */
-  String getReason();
+  public String getReason() {
+    return reason;
+  }
+
+  @Override
+  public boolean equals(@Nullable Object obj) {
+    if (this == obj) {
+      return true;
+    }
+    if (!(obj instanceof SenmlViolation other)) {
+      return false;
+    }
+    return recordIndex == other.getRecordIndex() && reason.equals(other.getReason());
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(recordIndex, reason);
+  }
+
+  @Override
+  public String toString() {
+    return "SenmlViolation[recordIndex=" + recordIndex + ", reason=" + reason + "]";
+  }
 }

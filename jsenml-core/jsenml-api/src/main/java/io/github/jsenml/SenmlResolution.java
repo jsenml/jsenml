@@ -169,7 +169,7 @@ final class SenmlResolution {
             .time(requireFinite(time, "resolved time is not finite"))
             .updateTime(record.getUpdateTime())
             .extensions(
-                DefaultSenmlExtensions.filter(
+                SenmlExtensions.filter(
                     record.getExtensions(), extension -> !isBaseExtension(extension)))
             .build();
 

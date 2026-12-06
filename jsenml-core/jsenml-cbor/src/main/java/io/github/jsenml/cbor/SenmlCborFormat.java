@@ -81,7 +81,7 @@ public final class SenmlCborFormat {
    * @return {@code true} if the label ends with {@code _}
    */
   public static boolean isMandatoryToUnderstand(String label) {
-    return label.endsWith("_");
+    return SenmlTextFormat.isMandatoryToUnderstand(label);
   }
 
   private SenmlCborFormat() {}

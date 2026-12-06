@@ -16,13 +16,33 @@
 
 package io.github.jsenml;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
 /**
  * Mutable builder of {@link SenmlExtensions} instances. Not thread-safe.
  *
  * <p>Numeric values accept any {@link Number}, converted to {@code double} as described in {@link
  * SenmlRecordBuilder}.
  */
-public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBuilder {
+public final class SenmlExtensionsBuilder implements Serializable {
+
+  @Serial //
+  private static final long serialVersionUID = 1L;
+
+  private final Map<String, Object> values;
+
+  SenmlExtensionsBuilder() {
+    this.values = new LinkedHashMap<>();
+  }
+
+  SenmlExtensionsBuilder(Map<String, Object> values) {
+    this.values = new LinkedHashMap<>(values);
+  }
 
   /**
    * Sets a string extension, replacing any previous value of given name.
@@ -32,7 +52,9 @@ public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBui
    * @return this builder
    * @throws IllegalArgumentException if the name is not a valid extension name
    */
-  SenmlExtensionsBuilder put(String name, String value);
+  public SenmlExtensionsBuilder put(String name, String value) {
+    return set(name, Objects.requireNonNull(value, "value"));
+  }
 
   /**
    * Sets a numeric extension, replacing any previous value of given name.
@@ -43,7 +65,13 @@ public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBui
    * @throws IllegalArgumentException if the name is not a valid extension name or the value is not
    *     finite
    */
-  SenmlExtensionsBuilder put(String name, Number value);
+  public SenmlExtensionsBuilder put(String name, Number value) {
+    double number = SenmlRecordBuilder.toDouble(Objects.requireNonNull(value, "value"));
+    if (!Double.isFinite(number)) {
+      throw new IllegalArgumentException("Extension '" + name + "' must be finite, got " + value);
+    }
+    return set(name, number);
+  }
 
   /**
    * Sets a boolean extension, replacing any previous value of given name.
@@ -53,7 +81,9 @@ public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBui
    * @return this builder
    * @throws IllegalArgumentException if the name is not a valid extension name
    */
-  SenmlExtensionsBuilder put(String name, boolean value);
+  public SenmlExtensionsBuilder put(String name, boolean value) {
+    return set(name, value);
+  }
 
   /**
    * Sets an octets extension, replacing any previous value of given name. The array is copied.
@@ -63,7 +93,9 @@ public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBui
    * @return this builder
    * @throws IllegalArgumentException if the name is not a valid extension name
    */
-  SenmlExtensionsBuilder put(String name, byte[] value);
+  public SenmlExtensionsBuilder put(String name, byte[] value) {
+    return set(name, Objects.requireNonNull(value, "value").clone());
+  }
 
   /**
    * Removes extension of given name, if present.
@@ -71,12 +103,32 @@ public sealed interface SenmlExtensionsBuilder permits DefaultSenmlExtensionsBui
    * @param name extension name
    * @return this builder
    */
-  SenmlExtensionsBuilder remove(String name);
+  public SenmlExtensionsBuilder remove(String name) {
+    values.remove(name);
+    return this;
+  }
 
   /**
    * Creates an immutable {@link SenmlExtensions} from the current state of this builder.
    *
    * @return new extensions
    */
-  SenmlExtensions build();
+  public SenmlExtensions build() {
+    return values.isEmpty()
+        ? SenmlExtensions.empty()
+        : new SenmlExtensions(Collections.unmodifiableMap(new LinkedHashMap<>(values)));
+  }
+
+  @Override
+  public String toString() {
+    return build().toString("SenmlExtensionsBuilder");
+  }
+
+  private SenmlExtensionsBuilder set(String name, Object value) {
+    if (!SenmlExtensions.isValidName(name)) {
+      throw new IllegalArgumentException("'" + name + "' is not a valid SenML extension name");
+    }
+    values.put(name, value);
+    return this;
+  }
 }

@@ -1,7 +1,7 @@
 # Model
 
 The model lives in `jsenml-api` (package `io.github.jsenml`) and has no serialization dependencies. All types are
-immutable, thread-safe and `Serializable`; they are sealed interfaces created through builders and static factories.
+immutable, thread-safe and `Serializable`; they are final classes created through builders and static factories.
 
 ## Pack
 

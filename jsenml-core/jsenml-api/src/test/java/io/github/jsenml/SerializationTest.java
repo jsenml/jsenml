@@ -17,6 +17,7 @@
 package io.github.jsenml;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -24,6 +25,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class SerializationTest {
@@ -54,6 +56,21 @@ class SerializationTest {
           SenmlRecord.builder().name("label").stringValue("żółć").build(),
           SenmlRecord.builder().name("open").booleanValue(false).build(),
           SenmlRecord.builder().name("blob").dataValue(new byte[] {1, 2, 3}).build());
+
+  private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
+
+  /** Has base fields and records out of chronological order, so it is not in resolved form. */
+  private static final SenmlPack UNRESOLVED =
+      SenmlPack.of(
+          SenmlRecord.builder()
+              .baseName("urn:dev:ow:10e2073a01080063:")
+              .baseTime(1.7e9)
+              .baseUnit("V")
+              .name("late")
+              .time(10)
+              .value(1)
+              .build(),
+          SenmlRecord.builder().name("early").time(5).value(2).build());
 
   @Test
   void givenRecord_whenSerializingAndDeserializing_thenEqualsOriginal() throws Exception {
@@ -105,6 +122,75 @@ class SerializationTest {
   void givenResolvedPack_whenSerializingAndDeserializing_thenStaysResolved() throws Exception {
     assertThat(roundTrip(RfcExamples.RESOLVED_DATA).isResolved()).isTrue();
     assertThat(roundTrip(RfcExamples.MULTIPLE_MEASUREMENTS).isResolved()).isFalse();
+  }
+
+  @Test
+  void
+      givenUnresolvedPackSerializedBeforeResolving_whenResolvingAfterDeserializing_thenResolvesAsOriginal()
+          throws Exception {
+    SenmlPack deserialized = roundTrip(UNRESOLVED);
+
+    assertThat(deserialized).isEqualTo(UNRESOLVED);
+    assertThat(deserialized.isResolved()).isFalse();
+    assertThat(deserialized.resolve(NOW)).isEqualTo(UNRESOLVED.resolve(NOW));
+    assertThat(deserialized.resolve(NOW).isResolved()).isTrue();
+  }
+
+  @Test
+  void givenUnresolvedPackSerializedBeforeResolving_whenSortingAfterDeserializing_thenThrows()
+      throws Exception {
+    SenmlPack deserialized = roundTrip(UNRESOLVED);
+
+    assertThatThrownBy(deserialized::sortedByTime).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> deserialized.sorted(SenmlRecord::getName))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void
+      givenUnresolvedPackSerializedBeforeResolving_whenResolvingAndSortingAfterDeserializing_thenSortsChronologically()
+          throws Exception {
+    SenmlPack sorted = roundTrip(UNRESOLVED).resolve(NOW).sortedByTime();
+
+    assertThat(sorted).isEqualTo(UNRESOLVED.resolve(NOW).sortedByTime());
+    assertThat(sorted.stream().map(SenmlRecord::getName))
+        .containsExactly("urn:dev:ow:10e2073a01080063:early", "urn:dev:ow:10e2073a01080063:late");
+  }
+
+  @Test
+  void
+      givenResolvedPackSerializedAfterResolving_whenUsingItAfterDeserializing_thenBehavesAsOriginal()
+          throws Exception {
+    SenmlPack resolved = UNRESOLVED.resolve(NOW);
+
+    SenmlPack deserialized = roundTrip(resolved);
+
+    assertThat(deserialized).isEqualTo(resolved);
+    assertThat(deserialized.isResolved()).isTrue();
+    assertThat(deserialized.resolve(NOW)).isSameAs(deserialized);
+    assertThat(deserialized.sortedByTime()).isEqualTo(resolved.sortedByTime());
+  }
+
+  @Test
+  void givenResolvedStateCachedBeforeSerializing_whenCheckingAfterDeserializing_thenComputesAgain()
+      throws Exception {
+    SenmlPack resolved = UNRESOLVED.resolve(NOW);
+    assertThat(resolved.isResolved()).isTrue();
+    assertThat(UNRESOLVED.isResolved()).isFalse();
+
+    assertThat(roundTrip(resolved).isResolved()).isTrue();
+    assertThat(roundTrip(UNRESOLVED).isResolved()).isFalse();
+  }
+
+  @Test
+  void givenSortedPackSerialized_whenDeserializing_thenStaysResolvedAndSorted() throws Exception {
+    SenmlPack sorted = UNRESOLVED.resolve(NOW).sortedByTime();
+
+    SenmlPack deserialized = roundTrip(sorted);
+
+    assertThat(deserialized).isEqualTo(sorted);
+    assertThat(deserialized.isResolved()).isTrue();
+    assertThat(deserialized.sortedByTime()).isEqualTo(sorted);
   }
 
   @SuppressWarnings("unchecked")

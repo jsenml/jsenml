@@ -16,7 +16,16 @@
 
 package io.github.jsenml;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.StringJoiner;
+import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,15 +41,26 @@ import org.jspecify.annotations.Nullable;
  * <p>Use {@link SenmlRecordBuilder#extension(String, String)} and its overloads, or {@link
  * #builder()}, to create instances.
  */
-public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
+public final class SenmlExtensions implements Serializable {
+
+  @Serial //
+  private static final long serialVersionUID = 1L;
+
+  private static final SenmlExtensions EMPTY = new SenmlExtensions(Collections.emptyMap());
+
+  private final Map<String, Object> values;
+
+  SenmlExtensions(Map<String, Object> values) {
+    this.values = values;
+  }
 
   /**
    * Returns an empty set of extensions.
    *
    * @return empty extensions
    */
-  static SenmlExtensions empty() {
-    return DefaultSenmlExtensions.EMPTY;
+  public static SenmlExtensions empty() {
+    return EMPTY;
   }
 
   /**
@@ -48,8 +68,8 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    *
    * @return new builder
    */
-  static SenmlExtensionsBuilder builder() {
-    return new DefaultSenmlExtensionsBuilder();
+  public static SenmlExtensionsBuilder builder() {
+    return new SenmlExtensionsBuilder();
   }
 
   /**
@@ -59,9 +79,8 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @param name name to check
    * @return {@code true} if the name is a valid extension name
    */
-  static boolean isValidName(String name) {
-    return DefaultSenmlExtensions.NAME_PATTERN.matcher(name).matches()
-        && !DefaultSenmlExtensions.REGISTERED_LABELS.contains(name);
+  public static boolean isValidName(String name) {
+    return SenmlTextFormat.isValidLabel(name) && SenmlTextFormat.isExtensionLabel(name);
   }
 
   /**
@@ -69,14 +88,18 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    *
    * @return new builder
    */
-  SenmlExtensionsBuilder toBuilder();
+  public SenmlExtensionsBuilder toBuilder() {
+    return new SenmlExtensionsBuilder(values);
+  }
 
   /**
    * Returns names of all extensions, in insertion order.
    *
    * @return unmodifiable set of names
    */
-  Set<String> names();
+  public Set<String> names() {
+    return Collections.unmodifiableSet(values.keySet());
+  }
 
   /**
    * Returns whether an extension with given name is present.
@@ -84,21 +107,27 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @param name extension name
    * @return {@code true} if present
    */
-  boolean contains(String name);
+  public boolean contains(String name) {
+    return values.containsKey(name);
+  }
 
   /**
    * Returns number of extensions.
    *
    * @return number of extensions
    */
-  int size();
+  public int size() {
+    return values.size();
+  }
 
   /**
    * Returns whether there are no extensions.
    *
    * @return {@code true} if there are no extensions
    */
-  boolean isEmpty();
+  public boolean isEmpty() {
+    return values.isEmpty();
+  }
 
   /**
    * Returns value of given extension, as {@code String}, {@code Double}, {@code Boolean} or a copy
@@ -107,7 +136,10 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @param name extension name
    * @return value or {@code null} if absent
    */
-  @Nullable Object get(String name);
+  public @Nullable Object get(String name) {
+    Object value = values.get(name);
+    return value instanceof byte[] bytes ? bytes.clone() : value;
+  }
 
   /**
    * Returns value of given string extension.
@@ -116,7 +148,9 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @return value or {@code null} if absent
    * @throws IllegalStateException if the extension is present but not a string
    */
-  @Nullable String getString(String name);
+  public @Nullable String getString(String name) {
+    return typed(name, String.class);
+  }
 
   /**
    * Returns value of given numeric extension.
@@ -125,7 +159,9 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @return value or {@code null} if absent
    * @throws IllegalStateException if the extension is present but not a number
    */
-  @Nullable Double getNumber(String name);
+  public @Nullable Double getNumber(String name) {
+    return typed(name, Double.class);
+  }
 
   /**
    * Returns value of given boolean extension.
@@ -134,7 +170,9 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @return value or {@code null} if absent
    * @throws IllegalStateException if the extension is present but not a boolean
    */
-  @Nullable Boolean getBoolean(String name);
+  public @Nullable Boolean getBoolean(String name) {
+    return typed(name, Boolean.class);
+  }
 
   /**
    * Returns a copy of value of given octets extension.
@@ -143,5 +181,86 @@ public sealed interface SenmlExtensions permits DefaultSenmlExtensions {
    * @return value or {@code null} if absent
    * @throws IllegalStateException if the extension is present but not octets
    */
-  byte @Nullable [] getBytes(String name);
+  public byte @Nullable [] getBytes(String name) {
+    byte[] bytes = typed(name, byte[].class);
+    return bytes != null ? bytes.clone() : null;
+  }
+
+  /**
+   * Returns extensions whose names match given predicate, in the same order.
+   *
+   * @param filter predicate on extension names
+   * @return matching extensions
+   */
+  static SenmlExtensions filter(SenmlExtensions extensions, Predicate<String> filter) {
+    Map<String, Object> matching = new LinkedHashMap<>();
+    extensions.values.forEach((name, value) -> {
+      if (filter.test(name)) {
+        matching.put(name, value);
+      }
+    });
+    return matching.isEmpty() ? EMPTY : new SenmlExtensions(Collections.unmodifiableMap(matching));
+  }
+
+  private <T> @Nullable T typed(String name, Class<T> type) {
+    Object value = values.get(name);
+    if (value == null) {
+      return null;
+    }
+    if (!type.isInstance(value)) {
+      throw new IllegalStateException(
+          "Extension '"
+              + name
+              + "' is "
+              + value.getClass().getSimpleName()
+              + ", not "
+              + type.getSimpleName());
+    }
+    return type.cast(value);
+  }
+
+  @Override
+  public boolean equals(@Nullable Object obj) {
+    if (this == obj) {
+      return true;
+    }
+    if (!(obj instanceof SenmlExtensions other) || values.size() != other.size()) {
+      return false;
+    }
+    for (Map.Entry<String, Object> entry : values.entrySet()) {
+      Object otherValue = other.get(entry.getKey());
+      if (!Objects.deepEquals(entry.getValue(), otherValue)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  @Override
+  public int hashCode() {
+    int hash = 0;
+    for (Map.Entry<String, Object> entry : values.entrySet()) {
+      Object value = entry.getValue();
+      int valueHash = value instanceof byte[] bytes ? Arrays.hashCode(bytes) : value.hashCode();
+      hash += entry.getKey().hashCode() ^ valueHash;
+    }
+    return hash;
+  }
+
+  @Override
+  public String toString() {
+    return toString("SenmlExtensions");
+  }
+
+  String toString(String typeName) {
+    StringJoiner joiner = new StringJoiner(", ", typeName + "[", "]");
+    values.forEach((name, value) -> joiner.add(name + "=" + format(value)));
+    return joiner.toString();
+  }
+
+  static String format(Object value) {
+    return value instanceof byte[] bytes
+        ? SenmlTextFormat.formatBytes(bytes)
+        : String.valueOf(value);
+  }
 }

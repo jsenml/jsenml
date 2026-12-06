@@ -76,4 +76,45 @@ class SenmlTextFormatTest {
     assertThatThrownBy(() -> SenmlTextFormat.formatNumber(number))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"foo_", "_", "__", "a_b_", "bfoo_", "x-y.z:w_"})
+  void givenLabelEndingWithUnderscore_whenCheckingMandatoryToUnderstand_thenReturnsTrue(
+      String label) {
+    assertThat(SenmlTextFormat.isMandatoryToUnderstand(label)).isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "foo", "_foo", "a_b", "foo_bar", "foo_ ", "n", "bn"})
+  void givenLabelNotEndingWithUnderscore_whenCheckingMandatoryToUnderstand_thenReturnsFalse(
+      String label) {
+    assertThat(SenmlTextFormat.isMandatoryToUnderstand(label)).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "A", "0", "foo", "a-b", "a_b", "a:b", "a.b", "9x-_:.Z", "foo_"})
+  void givenLabelFollowingSyntax_whenCheckingValidLabel_thenReturnsTrue(String label) {
+    assertThat(SenmlTextFormat.isValidLabel(label)).isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "-a", "_a", ":a", ".a", "a b", "a/b", "ż", "a\n", "a,b"})
+  void givenLabelBreakingSyntax_whenCheckingValidLabel_thenReturnsFalse(String label) {
+    assertThat(SenmlTextFormat.isValidLabel(label)).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "bn", "bt", "bu", "bv", "bs", "bver", "n", "u", "v", "vs", "vb", "vd", "s", "t", "ut"
+      })
+  void givenRegisteredLabel_whenCheckingExtensionLabel_thenReturnsFalse(String label) {
+    assertThat(SenmlTextFormat.isExtensionLabel(label)).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"foo", "x", "BN", "N", "bn_", "vv", "bfoo", "foo_", ""})
+  void givenUnregisteredLabel_whenCheckingExtensionLabel_thenReturnsTrue(String label) {
+    assertThat(SenmlTextFormat.isExtensionLabel(label)).isTrue();
+  }
 }

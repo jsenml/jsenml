@@ -16,8 +16,21 @@
 
 package io.github.jsenml;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 /** Mutable builder of {@link SenmlPack} instances. Not thread-safe. */
-public sealed interface SenmlPackBuilder permits DefaultSenmlPackBuilder {
+public final class SenmlPackBuilder implements Serializable {
+
+  @Serial //
+  private static final long serialVersionUID = 1L;
+
+  private final List<SenmlRecord> records = new ArrayList<>();
+
+  SenmlPackBuilder() {}
 
   /**
    * Appends a record.
@@ -25,7 +38,10 @@ public sealed interface SenmlPackBuilder permits DefaultSenmlPackBuilder {
    * @param record record to append
    * @return this builder
    */
-  SenmlPackBuilder add(SenmlRecord record);
+  public SenmlPackBuilder add(SenmlRecord record) {
+    records.add(Objects.requireNonNull(record, "record"));
+    return this;
+  }
 
   /**
    * Appends all given records, in iteration order.
@@ -33,12 +49,33 @@ public sealed interface SenmlPackBuilder permits DefaultSenmlPackBuilder {
    * @param records records to append
    * @return this builder
    */
-  SenmlPackBuilder addAll(Iterable<SenmlRecord> records);
+  public SenmlPackBuilder addAll(Iterable<SenmlRecord> records) {
+    records.forEach(this.records::add);
+    return this;
+  }
+
+  /**
+   * Appends records of given builder, which were already validated when added to it.
+   *
+   * @param other builder to append records of
+   * @return this builder
+   */
+  SenmlPackBuilder merge(SenmlPackBuilder other) {
+    records.addAll(other.records);
+    return this;
+  }
 
   /**
    * Creates an immutable {@link SenmlPack} from the current state of this builder.
    *
    * @return new pack
    */
-  SenmlPack build();
+  public SenmlPack build() {
+    return SenmlPack.of(records);
+  }
+
+  @Override
+  public String toString() {
+    return "SenmlPackBuilder" + records;
+  }
 }

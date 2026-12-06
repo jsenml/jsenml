@@ -16,15 +16,24 @@
 
 package io.github.jsenml;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Set;
+import java.util.Spliterator;
+import java.util.Spliterators;
 import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,15 +43,50 @@ import org.jspecify.annotations.Nullable;
  * <p>Base fields of a record apply to that record and all following records of the pack until
  * overridden. Use {@link #resolve()} to obtain the equivalent pack in resolved form.
  */
-public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultSenmlPack {
+public final class SenmlPack implements Iterable<SenmlRecord>, Serializable {
+
+  @Serial //
+  private static final long serialVersionUID = 1L;
+
+  private static final SenmlPack EMPTY = new SenmlPack(List.of());
+
+  /** Stateless, so shared: each collection gets its own builder from the supplier. */
+  private static final Collector<SenmlRecord, ?, SenmlPack> COLLECTOR =
+      Collector.of(
+          SenmlPackBuilder::new,
+          SenmlPackBuilder::add,
+          SenmlPackBuilder::merge,
+          SenmlPackBuilder::build);
+
+  private final List<SenmlRecord> records;
+
+  private static final byte UNKNOWN = 0;
+  private static final byte RESOLVED = 1;
+  private static final byte NOT_RESOLVED = 2;
+
+  /**
+   * Whether records are in resolved form, see {@link #isResolved()}: {@link #UNKNOWN} until first
+   * computed. The race between threads is benign, like {@code String.hash}, as the result is
+   * deterministic. Not serialized, so recomputed after deserialization.
+   */
+  private transient byte resolvedState;
+
+  SenmlPack(List<SenmlRecord> records) {
+    this(records, UNKNOWN);
+  }
+
+  SenmlPack(List<SenmlRecord> records, byte resolvedState) {
+    this.records = records;
+    this.resolvedState = resolvedState;
+  }
 
   /**
    * Returns an empty pack.
    *
    * @return empty pack
    */
-  static SenmlPack empty() {
-    return DefaultSenmlPack.EMPTY;
+  public static SenmlPack empty() {
+    return EMPTY;
   }
 
   /**
@@ -52,7 +96,7 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @return new pack
    * @throws NullPointerException if record is {@code null}
    */
-  static SenmlPack of(SenmlRecord record) {
+  public static SenmlPack of(SenmlRecord record) {
     return of(List.of(record));
   }
 
@@ -62,8 +106,8 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @param records records, in pack order
    * @return new pack
    */
-  static SenmlPack of(SenmlRecord... records) {
-    return of(List.of(records));
+  public static SenmlPack of(SenmlRecord... records) {
+    return records.length == 0 ? EMPTY : of(List.of(records));
   }
 
   /**
@@ -72,8 +116,8 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @param records records, in pack order
    * @return new pack
    */
-  static SenmlPack of(Collection<SenmlRecord> records) {
-    return records.isEmpty() ? DefaultSenmlPack.EMPTY : new DefaultSenmlPack(List.copyOf(records));
+  public static SenmlPack of(Collection<SenmlRecord> records) {
+    return records.isEmpty() ? EMPTY : new SenmlPack(List.copyOf(records));
   }
 
   /**
@@ -92,8 +136,8 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @return collector creating a pack; it throws {@link NullPointerException} on {@code null}
    *     records and yields {@link #empty()} for an empty stream
    */
-  static Collector<SenmlRecord, ?, SenmlPack> collector() {
-    return DefaultSenmlPack.COLLECTOR;
+  public static Collector<SenmlRecord, ?, SenmlPack> collector() {
+    return COLLECTOR;
   }
 
   /**
@@ -101,75 +145,9 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    *
    * @return new builder
    */
-  static SenmlPackBuilder builder() {
-    return new DefaultSenmlPackBuilder();
+  public static SenmlPackBuilder builder() {
+    return new SenmlPackBuilder();
   }
-
-  /**
-   * Returns records of this pack.
-   *
-   * @return unmodifiable list of records, in pack order
-   */
-  List<SenmlRecord> getRecords();
-
-  /**
-   * Returns record at given position.
-   *
-   * @param index zero-based position of the record within this pack
-   * @return record at given position
-   * @throws IndexOutOfBoundsException if index is out of range
-   */
-  SenmlRecord get(int index);
-
-  /**
-   * Returns the first record of this pack.
-   *
-   * @return first record
-   * @throws NoSuchElementException if this pack is empty
-   */
-  SenmlRecord getFirst();
-
-  /**
-   * Returns the last record of this pack.
-   *
-   * @return last record
-   * @throws NoSuchElementException if this pack is empty
-   */
-  SenmlRecord getLast();
-
-  /**
-   * Returns number of records in this pack.
-   *
-   * @return number of records
-   */
-  int size();
-
-  /**
-   * Returns whether this pack has no records.
-   *
-   * @return {@code true} if this pack has no records
-   */
-  boolean isEmpty();
-
-  /**
-   * Returns whether this pack is in resolved form, as defined in <a
-   * href="https://www.rfc-editor.org/rfc/rfc8428#section-4.6">RFC 8428, Section 4.6</a>: no record
-   * has base fields or base extensions, every record has an absolute time, and the Base Version, if
-   * other than the default one, is present in every record. Resolving such a pack returns it as is.
-   *
-   * <p>Resolved form does not imply validity, e.g. records may still lack a name; only {@link
-   * #resolve()} validates records.
-   *
-   * @return {@code true} if this pack is in resolved form, including an empty pack
-   */
-  boolean isResolved();
-
-  /**
-   * Returns a sequential stream of records of this pack.
-   *
-   * @return stream of records, in pack order
-   */
-  Stream<SenmlRecord> stream();
 
   /**
    * Resolves this pack using the system UTC clock for relative times, accepting no extensions that
@@ -179,7 +157,7 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws SenmlViolationException if any resolved record is not valid SenML
    * @see #resolve(Instant, Set)
    */
-  default SenmlPack resolve() {
+  public SenmlPack resolve() {
     return resolve(Clock.systemUTC(), Set.of());
   }
 
@@ -193,7 +171,7 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws IllegalArgumentException if any accepted name is not a mandatory extension name
    * @see #resolve(Instant, Set)
    */
-  default SenmlPack resolve(Set<String> extensions) {
+  public SenmlPack resolve(Set<String> extensions) {
     return resolve(Clock.systemUTC(), extensions);
   }
 
@@ -206,7 +184,7 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws SenmlViolationException if any resolved record is not valid SenML
    * @see #resolve(Instant, Set)
    */
-  default SenmlPack resolve(Clock clock) {
+  public SenmlPack resolve(Clock clock) {
     return resolve(clock.instant(), Set.of());
   }
 
@@ -221,7 +199,7 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws IllegalArgumentException if any accepted name is not a mandatory extension name
    * @see #resolve(Instant, Set)
    */
-  default SenmlPack resolve(Clock clock, Set<String> extensions) {
+  public SenmlPack resolve(Clock clock, Set<String> extensions) {
     return resolve(clock.instant(), extensions);
   }
 
@@ -233,8 +211,130 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws SenmlViolationException if any resolved record is not valid SenML
    * @see #resolve(Instant, Set)
    */
-  default SenmlPack resolve(Instant now) {
+  public SenmlPack resolve(Instant now) {
     return resolve(now, Set.of());
+  }
+
+  /**
+   * Returns this pack with records in chronological order, as required for resolved form by <a
+   * href="https://www.rfc-editor.org/rfc/rfc8428#section-4.6">RFC 8428, Section 4.6</a>, which
+   * {@link #resolve()} does not do on its own. The sort is stable, so records with equal times keep
+   * their order.
+   *
+   * <pre>{@code
+   * SenmlPack chronological = pack.resolve().sortedByTime();
+   * }</pre>
+   *
+   * @return pack with records sorted by time, in resolved form
+   * @throws IllegalStateException if this pack is not in resolved form (see {@link #isResolved()})
+   * @see #sorted(Function)
+   */
+  public SenmlPack sortedByTime() {
+    return sorted(SenmlRecord::getTime);
+  }
+
+  /**
+   * Returns records of this pack.
+   *
+   * @return unmodifiable list of records, in pack order
+   */
+  public List<SenmlRecord> getRecords() {
+    return records;
+  }
+
+  /**
+   * Returns record at given position.
+   *
+   * @param index zero-based position of the record within this pack
+   * @return record at given position
+   * @throws IndexOutOfBoundsException if index is out of range
+   */
+  public SenmlRecord get(int index) {
+    return records.get(index);
+  }
+
+  /**
+   * Returns the first record of this pack.
+   *
+   * @return first record
+   * @throws NoSuchElementException if this pack is empty
+   */
+  public SenmlRecord getFirst() {
+    if (records.isEmpty()) {
+      throw new NoSuchElementException();
+    }
+    return records.get(0);
+  }
+
+  /**
+   * Returns the last record of this pack.
+   *
+   * @return last record
+   * @throws NoSuchElementException if this pack is empty
+   */
+  public SenmlRecord getLast() {
+    if (records.isEmpty()) {
+      throw new NoSuchElementException();
+    }
+    return records.get(records.size() - 1);
+  }
+
+  /**
+   * Returns number of records in this pack.
+   *
+   * @return number of records
+   */
+  public int size() {
+    return records.size();
+  }
+
+  /**
+   * Returns whether this pack has no records.
+   *
+   * @return {@code true} if this pack has no records
+   */
+  public boolean isEmpty() {
+    return records.isEmpty();
+  }
+
+  /**
+   * Returns whether this pack is in resolved form, as defined in <a
+   * href="https://www.rfc-editor.org/rfc/rfc8428#section-4.6">RFC 8428, Section 4.6</a>: no record
+   * has base fields or base extensions, every record has an absolute time, and the Base Version, if
+   * other than the default one, is present in every record. Resolving such a pack returns it as is.
+   *
+   * <p>Resolved form does not imply validity, e.g. records may still lack a name; only {@link
+   * #resolve()} validates records.
+   *
+   * @return {@code true} if this pack is in resolved form, including an empty pack
+   */
+  public boolean isResolved() {
+    byte state = resolvedState;
+    if (state == UNKNOWN) {
+      state = SenmlResolution.isResolved(records) ? RESOLVED : NOT_RESOLVED;
+      resolvedState = state;
+    }
+    return state == RESOLVED;
+  }
+
+  @Override
+  public Iterator<SenmlRecord> iterator() {
+    return records.iterator();
+  }
+
+  @Override
+  public Spliterator<SenmlRecord> spliterator() {
+    return Spliterators.spliterator(
+        records, Spliterator.ORDERED | Spliterator.IMMUTABLE | Spliterator.NONNULL);
+  }
+
+  /**
+   * Returns a sequential stream of records of this pack.
+   *
+   * @return stream of records, in pack order
+   */
+  public Stream<SenmlRecord> stream() {
+    return StreamSupport.stream(spliterator(), false);
   }
 
   /**
@@ -279,24 +379,19 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    *     of all records
    * @throws IllegalArgumentException if any accepted name is not a mandatory extension name
    */
-  SenmlPack resolve(Instant now, Set<String> extensions);
-
-  /**
-   * Returns this pack with records in chronological order, as required for resolved form by <a
-   * href="https://www.rfc-editor.org/rfc/rfc8428#section-4.6">RFC 8428, Section 4.6</a>, which
-   * {@link #resolve()} does not do on its own. The sort is stable, so records with equal times keep
-   * their order.
-   *
-   * <pre>{@code
-   * SenmlPack chronological = pack.resolve().sortedByTime();
-   * }</pre>
-   *
-   * @return pack with records sorted by time, in resolved form
-   * @throws IllegalStateException if this pack is not in resolved form (see {@link #isResolved()})
-   * @see #sorted(Function)
-   */
-  default SenmlPack sortedByTime() {
-    return sorted(SenmlRecord::getTime);
+  public SenmlPack resolve(Instant now, Set<String> extensions) {
+    SenmlResolution resolution = new SenmlResolution(now, extensions);
+    if (isResolved()) {
+      records.forEach(resolution::validate);
+      resolution.throwIfViolated();
+      return this;
+    }
+    List<SenmlRecord> resolved = new ArrayList<>(records.size());
+    for (SenmlRecord record : records) {
+      resolved.add(resolution.resolve(record));
+    }
+    resolution.throwIfViolated();
+    return new SenmlPack(List.copyOf(resolved), RESOLVED);
   }
 
   /**
@@ -317,6 +412,35 @@ public sealed interface SenmlPack extends Iterable<SenmlRecord> permits DefaultS
    * @throws IllegalStateException if this pack is not in resolved form (see {@link #isResolved()})
    * @see #sortedByTime()
    */
-  <U extends Comparable<? super U>> SenmlPack sorted(
-      Function<? super SenmlRecord, ? extends @Nullable U> keyExtractor);
+  public <U extends Comparable<? super U>> SenmlPack sorted(
+      Function<? super SenmlRecord, ? extends @Nullable U> keyExtractor) {
+    Objects.requireNonNull(keyExtractor, "keyExtractor");
+    if (!isResolved()) {
+      throw new IllegalStateException("SenML pack must be in resolved form to be sorted");
+    }
+    Comparator<@Nullable U> keyOrder = Comparator.nullsFirst(Comparator.naturalOrder());
+    Comparator<SenmlRecord> order = Comparator.comparing(keyExtractor, keyOrder);
+    return new SenmlPack(records.stream().sorted(order).toList(), RESOLVED);
+  }
+
+  @Override
+  public boolean equals(@Nullable Object obj) {
+    if (this == obj) {
+      return true;
+    }
+    if (!(obj instanceof SenmlPack other)) {
+      return false;
+    }
+    return records.equals(other.getRecords());
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(records);
+  }
+
+  @Override
+  public String toString() {
+    return "SenmlPack" + records;
+  }
 }
